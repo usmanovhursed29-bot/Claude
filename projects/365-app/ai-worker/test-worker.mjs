@@ -342,7 +342,7 @@ const b5 = sent.length;
 await say(55, "как не лениться?");
 assert.match(sent.slice(b5).find((m) => m.method === "gemini").body.systemInstruction.parts[0].text, /требовательный, но справедливый тренер/);
 // приложение: статус и оплата из приложения
-assert.deepEqual((await app("/me", { initData: initData(55) })).json, { plus: true, freeAi: 3, stars: 150 });
+assert.deepEqual((await app("/me", { initData: initData(55) })).json, { plus: true, freeAi: 3, stars: 150, id: 55, name: "U55" });
 assert.equal((await app("/me", { initData: initData(66) })).json.plus, false);
 assert.equal((await app("/plus-link", { initData: initData(66) })).json.url, "https://t.me/$plus-invoice");
 // звезда в челлендже у подписчика
