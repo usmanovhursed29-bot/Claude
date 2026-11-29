@@ -1735,7 +1735,7 @@ function vPrefs(){
   const A=S.meta.acc, linked=cloudOn();
   const accCard=`<div class="card tight"><div class="card-h"><h2>Аккаунт</h2></div>
     <div class="set-row"><span>${ic("mood","s")}Telegram</span><span class="meta" style="text-align:right">${linked?("✓ привязан"+(A&&A.name?", "+esc(A.name):"")):"не привязан"}</span></div>
-    ${linked?`<div class="set-row"><span class="meta" style="line-height:1.4">Бот и приложение — один аккаунт${A&&A.id?" (ID "+A.id+")":""}. Если на другом телефоне данные другие — выровняйте кнопками ниже.</span></div><div class="set-row" style="gap:8px;flex-wrap:wrap"><button class="btn sm ghost" data-a="acc-pull">Загрузить из аккаунта</button><button class="btn sm ghost" data-a="acc-push">Отправить в аккаунт</button></div>`:`<div class="set-row"><span class="meta" style="line-height:1.4">Чтобы данные совпадали с ботом, откройте приложение по ссылке из бота: команда <b>/app</b>.</span></div>`}
+    ${linked?`<div class="set-row"><span class="meta" style="line-height:1.4">Бот и приложение — один аккаунт${A&&A.id?" (ID "+A.id+")":""}. Если на другом телефоне данные другие — выровняйте кнопками ниже.</span></div><div class="set-row" style="gap:8px;flex-wrap:wrap"><button class="btn sm ghost" data-a="acc-pull">Загрузить из аккаунта</button><button class="btn sm ghost" data-a="acc-push">Отправить в аккаунт</button></div>`:`<div class="set-row"><span class="meta" style="line-height:1.4">Чтобы привязать эту копию к аккаунту: напишите боту <b>/app</b>, скопируйте ключ и вставьте сюда.</span></div><form data-f="acc-key" class="set-row" style="gap:8px"><input class="in" name="key" placeholder="Вставьте ключ из бота" autocomplete="off" style="flex:1"><button class="btn sm pri" type="submit">Привязать</button></form>`}
   </div>`;
   return`${head("Настройки",store.mode==="db"?"Данные хранятся в вашем аккаунте и одинаковы на телефоне и компьютере":"Данные хранятся только на этом устройстве")}
   <div class="set-grid">
@@ -1865,6 +1865,7 @@ document.addEventListener("click",e=>{
   }
 });
 document.addEventListener("submit",e=>{
+  if(e.target.dataset.f==="acc-key"){e.preventDefault();const k=(e.target.key.value||"").trim();if(!/^[a-f0-9]{32,64}$/.test(k)){toast("Ключ неверный. Скопируйте его из бота (/app)");return}try{localStorage.setItem("kw_key",k)}catch{}toast("Ключ сохранён, привязываю…");setTimeout(()=>location.replace(location.pathname+"?key="+k+"#prefs"),600);return}
   if(e.target.dataset.f==="ny-add"){e.preventDefault();const f=e.target,t=f.title.value.trim();if(!t)return;const items=f.items.value.split("\n").map(x=>x.trim()).filter(Boolean);const N=S.meta.niyyah=S.meta.niyyah||{own:[],open:""};const id="own"+rid();(N.own=N.own||[]).push({id,title:t.slice(0,60),items:items.length?items.slice(0,10):["Ради довольства Аллаха"]});N.open=id;commit("meta");toast("Намерение добавлено");return}
   const f=e.target;const k=f.dataset.f;if(!k)return;e.preventDefault();
   const v=n=>(f.elements[n]?.value??"").trim();

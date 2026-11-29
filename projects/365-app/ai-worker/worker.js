@@ -533,7 +533,7 @@ async function sendNewsOnce(env) {
   return n;
 }
 async function ensureWebhookOnce(env) {
-  const flag = "webhook-updates-v16";
+  const flag = "webhook-updates-v17";
   if (await env.LIMITS.get(flag)) return;
   await ensureWebhookUpdates(env);
   // меню бота (кнопка «Меню» у поля ввода)
@@ -989,7 +989,8 @@ async function appKey(env, from, reset = false) {
 }
 async function sendAppLink(env, chatId, from, reset = false) {
   const u = new URL(env.APP_URL || "https://usmanovhursed29-bot.github.io/Claude/");
-  u.searchParams.set("key", await appKey(env, from, reset));
+  const key = await appKey(env, from, reset);
+  u.searchParams.set("key", key);
   return telegram(env, "sendMessage", { chat_id: chatId, disable_web_page_preview: true,
     text: [`📱 Kwantoww как отдельное приложение — без захода в Telegram${reset ? " (новая ссылка, старая больше не работает)" : ""}.`, "",
       "1. Нажмите кнопку ниже — откроется в браузере.", "",
@@ -997,7 +998,9 @@ async function sendAppLink(env, chatId, from, reset = false) {
       "Android (Chrome): меню ⋮ → «Добавить на главный экран» или «Установить приложение».", "",
       "Иконка Kwantoww появится на телефоне. Данные те же, что в боте: всё синхронизируется.", "",
       "⚠️ Ссылка личная — не пересылайте её. Если отправили по ошибке, нажмите «Новая ссылка»."].join("\n"),
-    reply_markup: { inline_keyboard: [[{ text: "📱 Открыть в браузере", url: u.toString(), style: "primary" }], [{ text: "🔄 Новая ссылка (старая перестанет работать)", callback_data: "ak:reset" }]] } });
+    reply_markup: { inline_keyboard: [[{ text: "📱 Открыть в браузере", url: u.toString(), style: "primary" }], [{ text: "🔄 Новая ссылка (старая перестанет работать)", callback_data: "ak:reset" }]] } })
+    .then(() => telegram(env, "sendMessage", { chat_id: chatId, parse_mode: "Markdown",
+      text: `🔑 Ключ привязки (если открываете приложение иконкой — скопируйте и вставьте его в Настройках → Аккаунт):\n\n\`${key}\`` }));
 }
 async function telegramUser(initData, botToken) {
   if (typeof initData !== "string" || !initData) return null;
