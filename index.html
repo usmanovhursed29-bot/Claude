@@ -654,7 +654,7 @@ const ic=(id,cls="")=>`<svg class="i ${cls}" aria-hidden="true"><use href="#i-${
 
 /* ---------- state ---------- */
 const STANDALONE=true; /* true in the installable build */
-const BUILD="48bfd30a";
+const BUILD="eb23485f";
 const AI_URL="https://kwantoww-ai.usmanovhursed747.workers.dev"; /* address of the advice server (ai-worker); empty = advice buttons hidden */
 const STEPS_SHORTCUT=""; /* iCloud link to a ready-made iPhone Shortcut that sends today's steps; empty = button hidden */
 window.addEventListener("error",e=>{const m=`${e.message||"ошибка"}${e.lineno?" · строка "+e.lineno:""}`;try{localStorage.setItem("kwantoww:lastError",new Date().toLocaleString("ru-RU")+" · "+m)}catch{}try{toast("Ошибка: "+m)}catch{}});
@@ -737,6 +737,10 @@ async function cloudPullForce(){
     for(const k of KEYS){if(docs[k]){obj[k]=docs[k].v;cloud.at[k]=docs[k].at||Date.now()}}
     cloudSaveAt();applyLoaded(obj);lsWrite();applyTheme();render();toast("Данные из аккаунта загружены");
   }catch(e){toast("Не удалось загрузить. Проверьте интернет")}
+}
+function askConfirm(msg,cb){
+  try{const tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.showConfirm){tg.showConfirm(msg,ok=>{if(ok)cb()});return}}catch(e){}
+  if(confirm(msg))cb();
 }
 function cloudPushForce(){
   if(!cloudOn()){toast("Сначала откройте приложение по ссылке из бота (/app)");return}
@@ -1794,8 +1798,8 @@ function arm(id){if(ui.armed===id){ui.armed=null;return true}ui.armed=id;clearTi
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-a]");if(!el)return;
   const a=el.dataset.a,id=el.dataset.id,v=el.dataset.v;
-  if(a==="acc-pull"){if(confirm("Загрузить данные из аккаунта? Данные на этом устройстве будут заменены."))cloudPullForce();return}
-  if(a==="acc-push"){if(confirm("Отправить данные этого устройства в аккаунт? Копия в аккаунте будет заменена."))cloudPushForce();return}
+  if(a==="acc-pull"){askConfirm("Загрузить данные из аккаунта? Данные на этом устройстве будут заменены.",cloudPullForce);return}
+  if(a==="acc-push"){askConfirm("Отправить данные этого устройства в аккаунт? Копия в аккаунте будет заменена.",cloudPushForce);return}
   switch(a){
     case"theme":S.settings.theme=v;applyTheme();commit("settings");break;
     case"j-day":{const cur=ui.jDay||today();ui.jDay=v==="0"?today():iso(addDays(new Date(cur+"T12:00:00"),+v));if(ui.jDay>today())ui.jDay=today();render();break}
