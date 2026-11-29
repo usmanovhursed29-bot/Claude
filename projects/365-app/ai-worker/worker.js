@@ -167,7 +167,7 @@ export default {
     // Статус подписки для приложения и ссылка на оплату прямо из приложения.
     if (path === "/me") {
       const plus = await isPlus(env, user.id);
-      return reply(200, { plus, freeAi: FREE_AI(env), stars: PLUS_STARS(env) });
+      return reply(200, { plus, freeAi: FREE_AI(env), stars: PLUS_STARS(env), id: user.id, name: user.first_name || "" });
     }
     if (path === "/plus-link") {
       const url = await invoiceLink(env, user.id);
