@@ -720,6 +720,10 @@ async function cloudPullForce(){
     cloudSaveAt();applyLoaded(obj);lsWrite();applyTheme();render();toast("Данные из аккаунта загружены");
   }catch(e){toast("Не удалось загрузить. Проверьте интернет")}
 }
+function askConfirm(msg,cb){
+  try{const tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.showConfirm){tg.showConfirm(msg,ok=>{if(ok)cb()});return}}catch(e){}
+  if(confirm(msg))cb();
+}
 function cloudPushForce(){
   if(!cloudOn()){toast("Сначала откройте приложение по ссылке из бота (/app)");return}
   KEYS.forEach(k=>{cloud.at[k]=Date.now();cloud.dirty.add(k)});cloudSaveAt();cloudPush();toast("Данные отправлены в аккаунт");
@@ -1776,8 +1780,8 @@ function arm(id){if(ui.armed===id){ui.armed=null;return true}ui.armed=id;clearTi
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-a]");if(!el)return;
   const a=el.dataset.a,id=el.dataset.id,v=el.dataset.v;
-  if(a==="acc-pull"){if(confirm("Загрузить данные из аккаунта? Данные на этом устройстве будут заменены."))cloudPullForce();return}
-  if(a==="acc-push"){if(confirm("Отправить данные этого устройства в аккаунт? Копия в аккаунте будет заменена."))cloudPushForce();return}
+  if(a==="acc-pull"){askConfirm("Загрузить данные из аккаунта? Данные на этом устройстве будут заменены.",cloudPullForce);return}
+  if(a==="acc-push"){askConfirm("Отправить данные этого устройства в аккаунт? Копия в аккаунте будет заменена.",cloudPushForce);return}
   switch(a){
     case"theme":S.settings.theme=v;applyTheme();commit("settings");break;
     case"j-day":{const cur=ui.jDay||today();ui.jDay=v==="0"?today():iso(addDays(new Date(cur+"T12:00:00"),+v));if(ui.jDay>today())ui.jDay=today();render();break}
