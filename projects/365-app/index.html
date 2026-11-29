@@ -712,6 +712,18 @@ async function cloudRestore(){
   cloudPush();
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){clearTimeout(cloud.t);cloudPush(true)}});
+async function cloudPullForce(){
+  if(!cloudOn()){toast("Сначала откройте приложение по ссылке из бота (/app)");return}
+  try{const r=await fetch(AI_URL.replace(/\/$/,"")+"/restore",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:TGI()})});
+    if(!r.ok)throw 0;const docs=(await r.json()).docs||{};const obj={};KEYS.forEach(k=>obj[k]=S[k]);
+    for(const k of KEYS){if(docs[k]){obj[k]=docs[k].v;cloud.at[k]=docs[k].at||Date.now()}}
+    cloudSaveAt();applyLoaded(obj);lsWrite();applyTheme();render();toast("Данные из аккаунта загружены");
+  }catch(e){toast("Не удалось загрузить. Проверьте интернет")}
+}
+function cloudPushForce(){
+  if(!cloudOn()){toast("Сначала откройте приложение по ссылке из бота (/app)");return}
+  KEYS.forEach(k=>{cloud.at[k]=Date.now();cloud.dirty.add(k)});cloudSaveAt();cloudPush();toast("Данные отправлены в аккаунт");
+}
 function persist(key){
   lsWrite();cloudMark(key);
   if(key==="events"){clearTimeout(window.__remT);window.__remT=setTimeout(()=>{try{syncReminders()}catch{}},1500)}
@@ -1719,7 +1731,7 @@ function vPrefs(){
   const A=S.meta.acc, linked=cloudOn();
   const accCard=`<div class="card tight"><div class="card-h"><h2>Аккаунт</h2></div>
     <div class="set-row"><span>${ic("mood","s")}Telegram</span><span class="meta" style="text-align:right">${linked?("✓ привязан"+(A&&A.name?", "+esc(A.name):"")):"не привязан"}</span></div>
-    ${linked?`<div class="set-row"><span class="meta" style="line-height:1.4">Бот и приложение — один аккаунт${A&&A.id?" (ID "+A.id+")":""}. Данные общие и синхронизируются.</span></div>`:`<div class="set-row"><span class="meta" style="line-height:1.4">Чтобы данные совпадали с ботом, откройте приложение по ссылке из бота: команда <b>/app</b>.</span></div>`}
+    ${linked?`<div class="set-row"><span class="meta" style="line-height:1.4">Бот и приложение — один аккаунт${A&&A.id?" (ID "+A.id+")":""}. Если на другом телефоне данные другие — выровняйте кнопками ниже.</span></div><div class="set-row" style="gap:8px;flex-wrap:wrap"><button class="btn sm ghost" data-a="acc-pull">Загрузить из аккаунта</button><button class="btn sm ghost" data-a="acc-push">Отправить в аккаунт</button></div>`:`<div class="set-row"><span class="meta" style="line-height:1.4">Чтобы данные совпадали с ботом, откройте приложение по ссылке из бота: команда <b>/app</b>.</span></div>`}
   </div>`;
   return`${head("Настройки",store.mode==="db"?"Данные хранятся в вашем аккаунте и одинаковы на телефоне и компьютере":"Данные хранятся только на этом устройстве")}
   <div class="set-grid">
@@ -1764,6 +1776,8 @@ function arm(id){if(ui.armed===id){ui.armed=null;return true}ui.armed=id;clearTi
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-a]");if(!el)return;
   const a=el.dataset.a,id=el.dataset.id,v=el.dataset.v;
+  if(a==="acc-pull"){if(confirm("Загрузить данные из аккаунта? Данные на этом устройстве будут заменены."))cloudPullForce();return}
+  if(a==="acc-push"){if(confirm("Отправить данные этого устройства в аккаунт? Копия в аккаунте будет заменена."))cloudPushForce();return}
   switch(a){
     case"theme":S.settings.theme=v;applyTheme();commit("settings");break;
     case"j-day":{const cur=ui.jDay||today();ui.jDay=v==="0"?today():iso(addDays(new Date(cur+"T12:00:00"),+v));if(ui.jDay>today())ui.jDay=today();render();break}
