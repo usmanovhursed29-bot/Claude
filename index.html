@@ -916,7 +916,7 @@ function ring(frac,val,sub,color="var(--accent)"){
 /* ---------- navigation ---------- */
 const VIEWS=[
   ["overview","Главная","home"],["calendar","Календарь","cal"],["journal","Дневник","book"],["notes","Заметки","note"],
-  ["niyyah","Намерение","moon"],["habits","Привычки","habit"],["health","Здоровье","health"],["recipes","Рецепты","recipe"],["money","Финансы","money"],
+  ["habits","Привычки","habit"],["health","Здоровье","health"],["recipes","Рецепты","recipe"],["money","Финансы","money"],
   ["assistant","Ассистент","ai"],["prefs","Настройки","set"]].filter(v=>!(STANDALONE&&v[0]==="assistant"));
 const ui={seen:{},evEdit:null,view:"overview",jDay:null,bodyTab:"food",calSel:today(),calWeek:null,noteId:null,noteEditing:false,noteQ:"",armed:null,chatId:null,busy:false,taskTagFilter:""};
 function pruneNotes(keep){const n0=S.notes.length;S.notes=S.notes.filter(n=>n.id===keep||(n.title||"").trim()||(n.body||"").trim());if(S.notes.length!==n0)persist("notes")}
@@ -940,7 +940,7 @@ window.addEventListener("popstate",()=>route());
 document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const v=a.getAttribute("href").slice(1);if(!v||e.metaKey||e.ctrlKey)return;e.preventDefault();go(v)});
 function navHtml(){
   const cnt={tasks:openTasks().length,habits:S.habits.length?`${S.habits.filter(h=>h.log[today()]).length}/${S.habits.length}`:""};
-  const main=VIEWS.slice(0,7),tail=VIEWS.slice(7);
+  const main=VIEWS.slice(0,6),tail=VIEWS.slice(6);
   const a=v=>`<a href="#${v[0]}" ${ui.view===v[0]?'aria-current="page"':""}>${ic(v[2])}<span>${v[1]}</span>${cnt[v[0]]?`<span class="cnt">${cnt[v[0]]}</span>`:""}</a>`;
   return main.map(a).join("")+`<div class="nav-label">Помощь</div>`+tail.map(a).join("");
 }
