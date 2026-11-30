@@ -1224,6 +1224,7 @@ function vCalendar(){
           ${E?`<span class="meta">Изменение события</span>`:""}
           <input class="in" name="title" placeholder="Новое событие" aria-label="Название события" required autocomplete="off" value="${E?esc(E.title):""}">
           <div class="row"><input class="in" type="date" name="date" value="${E?E.date:sel}" aria-label="Дата" style="flex:1 1 130px"><input class="in" type="time" name="time" value="${E?E.time:"12:00"}" aria-label="Время" style="flex:1 1 90px"></div>
+          <span class="meta">${cloudOn()?"🔔 Напоминание придёт в Telegram за 15 минут и в момент начала":"🔕 Чтобы приходили напоминания, откройте приложение кнопкой в боте"}</span>
           <div class="row"><select class="in" name="dur" aria-label="Длительность" style="flex:1 1 90px">${[[30,"30 мин"],[60,"1 час"],[90,"1,5 часа"],[120,"2 часа"],[180,"3 часа"]].map(([v,l])=>`<option value="${v}" ${v===dur?"selected":""}>${l}</option>`).join("")}</select><select class="in" name="tag" aria-label="Категория" style="flex:1 1 110px">${Object.entries(TAGS).map(([k,v])=>`<option value="${k}" ${E&&E.tag===k?"selected":""}>${v[0]}</option>`).join("")}</select></div>
           <div class="row"><button class="btn pri grow">${E?"Сохранить":"Добавить"}</button>${E?`<button type="button" class="btn danger" data-a="ev-del" data-id="${E.id}">${ui.armed===E.id?"Точно удалить":"Удалить"}</button><button type="button" class="btn ghost" data-a="ev-cancel">Отмена</button>`:""}</div>
         </form>`})()}
@@ -2022,7 +2023,8 @@ document.addEventListener("submit",e=>{
   switch(k){
     case"task-add":if(!v("title"))return;{const nt={id:rid(),title:v("title"),tag:"personal",bucket:f.dataset.bucket,due:f.dataset.bucket==="today"?today():f.dataset.bucket==="week"?iso(addDays(new Date(),3)):null,done:false};S.tasks.push(nt);ui.newTask=nt.id;commit("tasks");toast(`Задача добавлена в «${{today:"Сегодня",week:"На неделе",later:"Потом"}[nt.bucket]}»`,()=>{S.tasks=S.tasks.filter(x=>x.id!==nt.id);persist("tasks")})}refocus(`form[data-f="task-add"][data-bucket="${f.dataset.bucket}"] input`);break;
     case"task-add-full":{const due=v("due")||null;const T=today();const b=!due||due<=T?"today":daysBetween(T,due)<=7?"week":"later";S.tasks.push({id:rid(),title:v("title"),tag:v("tag"),bucket:b,due,done:false});commit("tasks");refocus('form[data-f="task-add-full"] input[name=title]');break}
-    case"ev-add":{const data={title:v("title"),date:v("date")||ui.calSel,time:v("time")||"12:00",dur:+v("dur")||60,tag:v("tag")};const ex=ui.evEdit&&find("events",ui.evEdit);if(ex)Object.assign(ex,data);else S.events.push({id:rid(),...data});ui.evEdit=null;ui.calSel=data.date;commit("events");break}
+    case"ev-add":{const data={title:v("title"),date:v("date")||ui.calSel,time:v("time")||"12:00",dur:+v("dur")||60,tag:v("tag")};const ex=ui.evEdit&&find("events",ui.evEdit);if(ex)Object.assign(ex,data);else S.events.push({id:rid(),...data});ui.evEdit=null;ui.calSel=data.date;commit("events");
+      {const at=new Date(data.date+"T"+normTime(data.time)+":00").getTime();if(at>Date.now())syncReminders(data.title)}break}
     case"hab-add":S.habits.push({id:rid(),name:v("name"),color:S.habits.length%HCOL.length,log:{},created:today()});commit("habits");break;
     case"hlog":{const key=f.dataset.k;let x=parseFloat(v("v").replace(",","."));if(isNaN(x))return;const l=S.health.log[today()]=S.health.log[today()]||{};
       if(key==="sleep")l.sleep=Math.round(x*60);else if(key==="steps")l.steps=Math.round(x);else if(key==="weight"){l.weight=Math.round(x*10)/10;S.food.profile.weight=l.weight;persist("food")}
@@ -2234,13 +2236,16 @@ document.addEventListener("change",async e=>{
   finally{const b=$("#foodCamBtn");if(b)b.classList.remove("busy")}
 });
 /* ближайшие события календаря → сервер, чтобы бот напомнил о них в чате за 15 минут */
-function syncReminders(){
+const normTime=t=>{const m=/^(\d{1,2})[:.](\d{2})$/.exec(String(t||"").trim());if(!m||+m[1]>23||+m[2]>59)return"";return m[1].padStart(2,"0")+":"+m[2]};
+function syncReminders(confirmTitle){
   const initData=TGI();
-  if(!AI_URL||!initData)return;
+  if(!AI_URL||!initData)return Promise.resolve(false);
   const now=Date.now(),items=[];
-  for(const e of S.events||[]){if(!e.date||!/^\d{2}:\d{2}$/.test(e.time||""))continue;const at=new Date(e.date+"T"+e.time+":00").getTime();if(at>now-3600000&&at<now+30*864e5)items.push({key:String(e.id),title:e.title||"Событие",at,time:e.time})}
+  for(const e of S.events||[]){const tm=normTime(e.time);if(!e.date||!tm)continue;const at=new Date(e.date+"T"+tm+":00").getTime();if(at>now-3600000&&at<now+30*864e5)items.push({key:String(e.id),title:e.title||"Событие",at,time:tm})}
   const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch{return""}})();
-  fetch(AI_URL.replace(/\/$/,"")+"/reminders",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({initData,tz,items:items.slice(0,200)})}).catch(()=>{});
+  return fetch(AI_URL.replace(/\/$/,"")+"/reminders",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({initData,tz,items:items.slice(0,200)})})
+    .then(r=>{if(confirmTitle&&r.ok)toast("🔔 Напомню в Telegram за 15 минут: "+confirmTitle);return r.ok})
+    .catch(()=>{if(confirmTitle)toast("Не удалось поставить напоминание — проверьте интернет");return false});
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")syncReminders()});
 setTimeout(syncReminders,2500);
