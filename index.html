@@ -149,6 +149,41 @@ svg.i.s{width:16px;height:16px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g-main{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
 .g-main-r{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+/* ---------- Положняк ---------- */
+.bd{display:flex;flex-direction:column;gap:14px}
+.card.bd-goal{flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap}
+.bd-goal .g{flex:1;min-width:200px}.bd-goal .g small{display:block;font-size:12px;color:var(--fg2);text-transform:uppercase;letter-spacing:.08em}
+.bd-goal .g b{font-size:20px;line-height:1.25}.bd-goal .g span{color:var(--fg2);font-size:14px}
+.bd-meter{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--fg2)}
+.bd-meter i{width:22px;height:8px;border-radius:4px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line)}.bd-meter i.on{background:var(--c2);box-shadow:none}
+.bd-lane{padding:16px}
+.bd-lane h3{font-size:16px;margin:0;display:flex;align-items:center;gap:8px}
+.bd-lane h3 em{font-style:normal;font-size:11px;color:var(--fg2);font-weight:500;background:var(--raised);padding:2px 8px;border-radius:999px}
+.bd-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bd-col{background:var(--raised);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:92px}
+.bd-col>small{font-size:11px;font-weight:600;color:var(--fg2);text-transform:uppercase;letter-spacing:.08em;display:flex;justify-content:space-between}
+.st{position:relative;border-radius:6px 6px 6px 14px;padding:9px 10px 8px;font-size:13.5px;font-weight:600;line-height:1.3;color:#1d1a16;box-shadow:0 6px 12px -8px rgba(0,0,0,.45);transform:rotate(var(--r,0deg));transition:transform .2s}
+.st:hover{transform:rotate(0) scale(1.02)}
+.st.p{background:#c9b2f0}.st.y{background:#f6df7c}.st.g{background:#a9dfa0}.st.o{background:#f7b27a}
+.st .acts{display:flex;gap:4px;margin-top:7px}
+.st .acts button{width:26px;height:26px;border-radius:7px;border:0;background:rgba(255,255,255,.55);color:#1d1a16;display:grid;place-items:center;cursor:pointer;padding:0}
+.st .acts button:hover{background:rgba(255,255,255,.85)}
+.st .acts .i{width:14px;height:14px}
+.bd-empty{font-size:12px;color:var(--fg2);opacity:.7}
+.card.bd-add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+.bd-dots{display:flex;gap:6px;flex-wrap:wrap}
+.bd-dots label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fg2);cursor:pointer}
+.bd-dots input{accent-color:var(--fg)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px}.sw.p{background:#c9b2f0}.sw.y{background:#f6df7c}.sw.g{background:#a9dfa0}.sw.o{background:#f7b27a}
+.pz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pz-h{font-size:11px;font-weight:600;color:var(--fg2);text-transform:uppercase;letter-spacing:.08em}
+.pz-l{display:flex;flex-direction:column;gap:6px;min-height:40px;background:var(--raised);border-radius:12px;padding:8px}
+.pz-i{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;cursor:pointer;border:0;color:var(--fg);text-align:left;width:100%;transition:transform .2s}
+.pz-i:active{transform:scale(.97)}.pz-i.done{opacity:.75}.pz-i.done span{text-decoration:line-through}
+.bd-wait li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.bd-wait ul{list-style:none;margin:0;padding:0}
+.bd-wait li .sp{flex:1}
+@media(max-width:700px){.bd-cols{grid-template-columns:minmax(0,1fr)}.bd-col{min-height:0}.card.bd-add{grid-template-columns:minmax(0,1fr)}.pz{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border-radius:14px;box-shadow:var(--shadow),inset 0 0 0 1px var(--line);padding:20px;min-width:0;display:flex;flex-direction:column;gap:12px}
 .card.tight{padding:16px}
 .card-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -915,7 +950,7 @@ function ring(frac,val,sub,color="var(--accent)"){
 
 /* ---------- navigation ---------- */
 const VIEWS=[
-  ["overview","Главная","home"],["calendar","Календарь","cal"],["journal","Дневник","book"],["notes","Заметки","note"],
+  ["overview","Главная","home"],["calendar","Календарь","cal"],["board","Положняк","tasks"],["notes","Заметки","note"],
   ["habits","Привычки","habit"],["health","Здоровье","health"],["recipes","Рецепты","recipe"],["money","Финансы","money"],
   ["assistant","Ассистент","ai"],["prefs","Настройки","set"]].filter(v=>!(STANDALONE&&v[0]==="assistant"));
 const ui={seen:{},evEdit:null,view:"overview",jDay:null,bodyTab:"food",calSel:today(),calWeek:null,noteId:null,noteEditing:false,noteQ:"",armed:null,chatId:null,busy:false,taskTagFilter:""};
@@ -952,7 +987,7 @@ function renderChrome(){
 let lastView=null;
 function render(enter){
   renderChrome();
-  const fn={overview:vOverview,journal:vJournal,niyyah:vNiyyah,recipes:vRecipes,tasks:vTasks,calendar:vCalendar,habits:vHabits,health:vHealth,money:vMoney,notes:vNotes,assistant:vAssistant,prefs:vPrefs}[ui.view];
+  const fn={overview:vOverview,board:vBoard,journal:vJournal,niyyah:vNiyyah,recipes:vRecipes,tasks:vTasks,calendar:vCalendar,habits:vHabits,health:vHealth,money:vMoney,notes:vNotes,assistant:vAssistant,prefs:vPrefs}[ui.view];
   const y=window.scrollY,cs=$("#weekb")?.scrollTop;
   const ae=document.activeElement;let fk=null,fsel=null;
   if(ae&&ae!==document.body&&$("#view").contains(ae)&&ae.matches("input,textarea,select")){fk=ae.id?"#"+ae.id:(ae.name&&ae.form?.dataset.f?`form[data-f="${ae.form.dataset.f}"]${ae.form.dataset.bucket?`[data-bucket="${ae.form.dataset.bucket}"]`:""} [name="${ae.name}"]`:null);try{fsel=ae.selectionStart}catch{}}
@@ -1431,6 +1466,103 @@ function vNiyyah(){
     <form class="card ny-add" data-f="ny-add"><b>Своё намерение</b><input class="in" name="title" placeholder="Например: иду в мечеть" required autocomplete="off" maxlength="60"><textarea class="in" name="items" rows="3" placeholder="Каждое намерение с новой строки" maxlength="600"></textarea><button class="btn pri" type="submit">${ic("plus","s")}Добавить</button></form>
   </div>`;
 }
+/* ---------- Положняк: цель, 2 проекта + 1 хобби, Надо/Делаю/Готово, 3 в «Делаю», положняки (по гайду НЕКУРС) ---------- */
+const BD_COL={p:"срочно",y:"средне",g:"несрочно",o:"жду других"},BD_MAX_DOING=3,BD_MAX_TODO=3,BD_MAX_DAILY=6;
+function bdState(){
+  const B=S.meta.board=S.meta.board||{goal:"",date:"",lanes:[],items:[],daily:[],dlog:{},boxed:0,setup:true};
+  B.items=B.items||[];B.daily=B.daily||[];B.dlog=B.dlog||{};return B;
+}
+const bdIn=(B,lane,col)=>B.items.filter(x=>x.lane===lane&&x.col===col);
+const bdDoing=B=>B.items.filter(x=>x.col==="doing").length;
+function bdSticker(x){
+  const r=((x.id.charCodeAt(x.id.length-1)%5)-2)*.6;
+  const fwd={todo:["doing","right","В «Делаю»"],doing:["done","check","Готово"],wait:["todo","right","В «Надо»"]}[x.col];
+  const back={doing:["todo","left","Обратно в «Надо»"],done:["doing","left","Вернуть в «Делаю»"]}[x.col];
+  return`<div class="st ${x.c}" style="--r:${r}deg" title="${BD_COL[x.c]}">${esc(x.t)}<div class="acts">
+    ${back?`<button data-a="bd-mv" data-id="${x.id}" data-v="${back[0]}" aria-label="${back[2]}" title="${back[2]}">${ic(back[1])}</button>`:""}
+    ${fwd?`<button data-a="bd-mv" data-id="${x.id}" data-v="${fwd[0]}" aria-label="${fwd[2]}" title="${fwd[2]}">${ic(fwd[1])}</button>`:""}
+    <button data-a="bd-col" data-id="${x.id}" aria-label="Сменить цвет" title="Цвет: ${BD_COL[x.c]}"><span class="sw ${x.c}"></span></button>
+    <button data-a="bd-del" data-id="${x.id}" aria-label="Удалить" title="Удалить">${ic("x")}</button></div></div>`;
+}
+function vBoard(){
+  const B=bdState();
+  if(B.setup||B.lanes.length<3){
+    const L=B.lanes;
+    return`${head("Положняк","Доска, которая держит голову свободной")}
+    <form class="card" data-f="bd-setup" style="max-width:640px">
+      <b>Сначала главное</b>
+      <span style="color:var(--fg2);font-size:14px">Одна цель с датой и всего три полосы: 2 проекта и 1 хобби. Остальное замораживаем — так голова не перегружается.</span>
+      <label>Цель<input class="in" name="goal" maxlength="60" required placeholder="Например: летом всей семьёй на море" value="${esc(B.goal)}"></label>
+      <label>К какому сроку<input class="in" name="date" maxlength="30" placeholder="Например: июнь" value="${esc(B.date)}"></label>
+      <label>Проект 1<input class="in" name="l0" maxlength="24" required placeholder="Например: Сайты" value="${esc(L[0]?.n||"")}"></label>
+      <label>Проект 2<input class="in" name="l1" maxlength="24" required placeholder="Например: Учёба" value="${esc(L[1]?.n||"")}"></label>
+      <label>Хобби<input class="in" name="l2" maxlength="24" required placeholder="Например: Спорт" value="${esc(L[2]?.n||"")}"></label>
+      <button class="btn pri" type="submit">Собрать доску</button>
+    </form>`;
+  }
+  const doing=bdDoing(B),wait=B.items.filter(x=>x.col==="wait"),d=today(),dl=B.dlog[d]||[];
+  const lanes=B.lanes.map((l,i)=>`<div class="card bd-lane"><h3>${esc(l.n)}<em>${i<2?"проект":"хобби"}</em></h3>
+    <div class="bd-cols">${[["todo","Надо"],["doing","Делаю"],["done","Готово"]].map(([c,t])=>{const its=bdIn(B,l.id,c);
+      return`<div class="bd-col"><small><span>${t}</span><span>${c==="todo"?its.length+"/"+BD_MAX_TODO:c==="doing"?its.length:""}</span></small>${its.map(bdSticker).join("")||`<span class="bd-empty">пусто</span>`}</div>`}).join("")}</div></div>`).join("");
+  return`${head("Положняк","Цель → 3 полосы → всего 3 дела в работе",`<button class="btn sm ghost" data-a="bd-setup">Цель и полосы</button>`)}
+  <div class="bd">
+    <div class="card bd-goal"><div class="g"><small>Цель</small><b>${esc(B.goal)}</b> ${B.date?`<span>· ${esc(B.date)}</span>`:""}</div>
+      <div class="bd-meter" title="Сколько дел в «Делаю» из трёх">Делаю ${[0,1,2].map(i=>`<i class="${i<doing?"on":""}"></i>`).join("")} ${doing}/3</div></div>
+    <form class="card bd-add" data-f="bd-add">
+      <input class="in" name="t" maxlength="40" required placeholder="Новый стикер: результат в 3–4 слова" autocomplete="off">
+      <select class="in" name="lane">${B.lanes.map(l=>`<option value="${l.id}">${esc(l.n)}</option>`).join("")}</select>
+      <select class="in" name="c">${Object.entries(BD_COL).map(([k,v])=>`<option value="${k}" ${k==="y"?"selected":""}>${{p:"🟪",y:"🟨",g:"🟩",o:"🟧"}[k]} ${v}</option>`).join("")}</select>
+      <button class="btn pri" type="submit">${ic("plus")}На доску</button>
+    </form>
+    ${lanes}
+    ${B.items.some(x=>x.col==="done")?`<div style="display:flex;justify-content:flex-end"><button class="btn sm" data-a="bd-box">Снять «Готово» в коробку</button></div>`:""}
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><b>Положняки</b><span style="font-size:13px;color:var(--fg2)">Каждый день: сделал — переносится вправо. ${B.daily.length}/${BD_MAX_DAILY}</span></div>
+      <div class="pz">
+        <div><div class="pz-h">Ещё сегодня</div><div class="pz-l">${B.daily.filter(x=>!dl.includes(x.id)).map(x=>`<button class="pz-i" data-a="bd-day" data-id="${x.id}"><span>${esc(x.t)}</span></button>`).join("")||`<span class="bd-empty">всё сделано 💪</span>`}</div></div>
+        <div><div class="pz-h">Сделано сегодня</div><div class="pz-l">${B.daily.filter(x=>dl.includes(x.id)).map(x=>`<button class="pz-i done" data-a="bd-day" data-id="${x.id}">${ic("check")}<span>${esc(x.t)}</span></button>`).join("")||`<span class="bd-empty">пока пусто</span>`}</div></div>
+      </div>
+      ${B.daily.length<BD_MAX_DAILY?`<form data-f="bd-dadd" style="display:flex;gap:8px"><input class="in" name="t" maxlength="30" required placeholder="Ежедневное дело, например: 20 отжиманий" autocomplete="off"><button class="btn" type="submit">${ic("plus")}</button></form>`:""}
+      ${B.daily.length?`<details><summary style="font-size:13px;color:var(--fg2);cursor:pointer">Убрать положняк</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${B.daily.map(x=>`<button class="btn sm ghost" data-a="bd-ddel" data-id="${x.id}">${ic("x")}${esc(x.t)}</button>`).join("")}</div></details>`:""}
+    </div>
+    <div class="card bd-wait"><b>Ждёт своей очереди <span style="font-weight:400;color:var(--fg2);font-size:13px">· ${wait.length}</span></b>
+      <span style="font-size:13px;color:var(--fg2)">Сюда попадает всё, что не влезло в «Надо» (больше 3 на полосу). Не держи это в голове — оно здесь.</span>
+      ${wait.length?`<ul>${wait.map(x=>`<li><span class="sw ${x.c}"></span><span>${esc(x.t)}</span><span class="sp"></span><span style="font-size:12px;color:var(--fg2)">${esc(B.lanes.find(l=>l.id===x.lane)?.n||"")}</span>
+        <button class="btn sm" data-a="bd-mv" data-id="${x.id}" data-v="todo">В «Надо»</button><button class="btn sm ghost" data-a="bd-del" data-id="${x.id}" aria-label="Удалить">${ic("x")}</button></li>`).join("")}</ul>`:`<span class="bd-empty">пусто</span>`}
+      ${B.boxed?`<span style="font-size:12px;color:var(--fg2)">В коробке уже ${B.boxed} сделанных дел 🎉</span>`:""}
+    </div>
+  </div>`;
+}
+document.addEventListener("click",e=>{
+  const el=e.target.closest('[data-a^="bd-"]');if(!el)return;e.preventDefault();e.stopPropagation();
+  const B=bdState(),a=el.dataset.a,id=el.dataset.id,v=el.dataset.v,x=B.items.find(i=>i.id===id);
+  if(a==="bd-setup"){B.setup=true;render();return}
+  if(a==="bd-mv"&&x){
+    if(v==="doing"&&x.col!=="doing"&&bdDoing(B)>=BD_MAX_DOING){toast("В «Делаю» уже 3 дела. Что из них снимаем? Закончи одно или верни в «Надо».");return}
+    if(v==="todo"&&x.col==="wait"&&bdIn(B,x.lane,"todo").length>=BD_MAX_TODO){toast("В «Надо» этой полосы уже 3 стикера — сначала возьми одно в работу");return}
+    const wasDoing=x.col==="doing";x.col=v;if(v==="done")x.at=today();
+    if(v==="done"&&wasDoing){const next=bdIn(B,x.lane,"todo")[0]||B.items.find(i=>i.col==="wait"&&i.lane===x.lane);toast(next?`Готово! Освободилось место. Может, взять: «${next.t}»?`:"Готово! Место в «Делаю» освободилось")}
+    commit("meta");return}
+  if(a==="bd-col"&&x){const k=Object.keys(BD_COL);x.c=k[(k.indexOf(x.c)+1)%k.length];commit("meta");return}
+  if(a==="bd-del"&&x){B.items=B.items.filter(i=>i.id!==id);commit("meta");return}
+  if(a==="bd-box"){const n=B.items.filter(i=>i.col==="done").length;B.items=B.items.filter(i=>i.col!=="done");B.boxed=(B.boxed||0)+n;toast(`${n} в коробке. Так держать!`);commit("meta");return}
+  if(a==="bd-day"){const d=today(),l=B.dlog[d]=B.dlog[d]||[];const k=l.indexOf(id);if(k<0)l.push(id);else l.splice(k,1);
+    Object.keys(B.dlog).sort().slice(0,-30).forEach(k=>delete B.dlog[k]);commit("meta");return}
+  if(a==="bd-ddel"){B.daily=B.daily.filter(i=>i.id!==id);commit("meta");return}
+},true);
+document.addEventListener("submit",e=>{
+  const f=e.target,k=f.dataset.f;if(!k||!k.startsWith("bd-"))return;e.preventDefault();e.stopPropagation();
+  const B=bdState(),val=n=>(f.elements[n]?.value||"").trim();
+  if(k==="bd-setup"){B.goal=val("goal");B.date=val("date");
+    B.lanes=[0,1,2].map(i=>({id:B.lanes[i]?.id||("l"+i+rid()),n:val("l"+i)}));B.setup=false;commit("meta");return}
+  if(k==="bd-add"){const t=val("t");if(!t)return;
+    if(t.split(/\s+/).length>5)toast("Подсказка: на стикере — результат в 3–4 слова, без шагов");
+    const lane=val("lane"),full=bdIn(B,lane,"todo").length>=BD_MAX_TODO;
+    B.items.push({id:"b"+rid(),t:t.slice(0,40),lane,c:val("c")||"y",col:full?"wait":"todo",at:today()});
+    if(full)toast("В «Надо» уже 3 стикера — положил в «Ждёт своей очереди»");
+    f.reset();commit("meta");return}
+  if(k==="bd-dadd"){const t=val("t");if(!t||B.daily.length>=BD_MAX_DAILY)return;B.daily.push({id:"d"+rid(),t:t.slice(0,30)});f.reset();commit("meta");return}
+},true);
+
 /* ---------- рецепты: лёгкие блюда, рационы на 2000/2500/3000 ккал, список покупок ----------
    КБЖУ считается по продуктам (на 100 г, средние табличные значения), поэтому цифры примерные. Фото: Pexels (бесплатная лицензия). */
 const ING={ /* название, ккал, Б, Ж, У на 100 г, отдел, [единица, г за 1 шт] */
