@@ -338,6 +338,17 @@ label.btn.busy{opacity:.6;pointer-events:none}
 @media (hover:none){.task .acts{opacity:1}}
 .late{color:var(--bad)}
 
+/* goals */
+.aim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:16px;align-items:start}
+.aim{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.aim:first-child{border-top:0}
+.aim-n{width:22px;flex:none;font-size:12px;color:var(--fg3);padding-top:1px;text-align:right}
+.aim-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;text-align:left;border-radius:6px}
+.aim-b .t{overflow-wrap:anywhere;line-height:20px}
+.aim.done .aim-b .t{color:var(--fg3);text-decoration:line-through}
+.ast{flex:none;height:28px;padding:0 10px;border-radius:14px;font-size:12px;font-weight:500;white-space:nowrap;color:var(--fg2);box-shadow:inset 0 0 0 1px var(--line2);transition:background-color .15s var(--ease),color .15s var(--ease)}
+.ast-doing{background:var(--accent-soft);color:var(--accent-ink);box-shadow:none}
+.ast-done{background:var(--good);color:var(--bg);box-shadow:none}
 /* calendar week */
 .cal-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
 .week{background:var(--card);border-radius:14px;box-shadow:var(--shadow),inset 0 0 0 1px var(--line);overflow:hidden}
@@ -619,6 +630,7 @@ button.gcard:active,a.gcard:active{transform:scale(.985)}
   <defs>
     <symbol id="i-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></symbol>
     <symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
     <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
     <symbol id="i-habit" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
     <symbol id="i-recipe" viewBox="0 0 24 24"><path d="M6 13.9A4 4 0 0 1 7 6a5 5 0 0 1 10 0 4 4 0 0 1 1 7.9V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M6 17h12"/></symbol>
@@ -689,7 +701,7 @@ const ic=(id,cls="")=>`<svg class="i ${cls}" aria-hidden="true"><use href="#i-${
 
 /* ---------- state ---------- */
 const STANDALONE=true; /* true in the installable build */
-const BUILD="412a9164";
+const BUILD="2876dd2b";
 const AI_URL="https://kwantoww-ai.usmanovhursed747.workers.dev"; /* address of the advice server (ai-worker); empty = advice buttons hidden */
 const STEPS_SHORTCUT=""; /* iCloud link to a ready-made iPhone Shortcut that sends today's steps; empty = button hidden */
 window.addEventListener("error",e=>{const m=`${e.message||"ошибка"}${e.lineno?" · строка "+e.lineno:""}`;try{localStorage.setItem("kwantoww:lastError",new Date().toLocaleString("ru-RU")+" · "+m)}catch{}try{toast("Ошибка: "+m)}catch{}});
@@ -700,6 +712,39 @@ const TAGS={work:["Работа","var(--c3)"],personal:["Личное","var(--c1
 const CATS={food:["Продукты","var(--c1)"],cafe:["Кафе","var(--c2)"],home:["Дом и связь","var(--c3)"],transport:["Транспорт","var(--c5)"],subs:["Подписки","var(--c4)"],health:["Здоровье","var(--c6)"],other:["Другое","var(--fg3)"]};
 const HCOL=["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--c5)","var(--c6)"];
 const WTYPES={strength:["Силовая",5],run:["Бег",9.8],bike:["Велосипед",7.5],swim:["Плавание",7],yoga:["Йога",3],walk:["Ходьба",3.5],other:["Другое",5]};
+const SPH={biz:["Бизнес","var(--c3)"],study:["Учёба","var(--c4)"],health:["Здоровье и спорт","var(--c6)"],hobby:["Хобби","var(--c1)"],env:["Окружение","var(--c5)"],reward:["Награда","var(--c2)"]};
+const AST={todo:"Не начато",doing:"В работе",done:"Готово"};
+const FINISH="2026-12-31";
+const aimType=a=>a.due&&a.due<=FINISH?"tac":"str";
+function seedAims(){
+  const L=[
+    ["biz","Запустил сайт чайханы с меню, онлайн-оплатой, самовывозом и доставкой на такси и получил от отца 10 000 ₽, которые отложил на MacBook","2026-12-15"],
+    ["biz","Создал и заполнил карточки чайханы на Яндекс Картах и в 2ГИС: фото, меню, часы работы, ссылка на сайт","2026-12-10"],
+    ["biz","Запустил Telegram-бота чайханы, который принимает заказ и отправляет его отцу","2026-12-25"],
+    ["biz","Оформил кейс «Сайт и бот для чайханы» и лично предложил свои услуги 20 кафе и чайханам Одинцова","2026-12-31"],
+    ["biz","Заработал 30 000 ₽ на заказах от сторонних заведений, итого 40 000 ₽ за декабрь","2026-12-31"],
+    ["biz","Купил MacBook на заработанные деньги и вернул ноутбук брату","2027-03-31"],
+    ["biz","Вышел на стабильный доход 50 000 ₽ в месяц с сайтов и ботов для малого бизнеса","2027-08-31"],
+    ["biz","Запустил доставку чайханы со своим курьером","2027-04-01"],
+    ["study","Получил зачёт по итоговому сочинению","2026-12-02"],
+    ["study","Узнал требования к поступлению в 3 университета Саудовской Аравии и составил список документов и сроков подачи","2026-12-31"],
+    ["study","Получил аттестат со средним баллом __ и сдал ЕГЭ по русскому и математике не ниже порога",null],
+    ["study","Поступил в университет Саудовской Аравии в __ году",null],
+    ["health","Прошёл обследование у пульмонолога или аллерголога (спирометрия) и получил план лечения","2026-12-20"],
+    ["health","Тренировался в зале с другом 12 раз в декабре","2026-12-31"],
+    ["health","Набрал 2 кг и весил 68 кг","2026-12-31"],
+    ["health","Ложился до 23:30 и оставлял телефон вне кровати 25 ночей из 31 в декабре","2026-12-31"],
+    ["health","Весил 75 кг","2027-08-31"],
+    ["hobby","Запустил блог в Telegram, Instagram и TikTok («17 лет, ИИ с нуля, ислам и дисциплина») и опубликовал 20 постов и видео","2026-12-31"],
+    ["hobby","Набрал первых 100 подписчиков в Telegram-канале","2026-12-31"],
+    ["hobby","Делал 10-минутную практику фокуса 25 дней из 31 в декабре","2026-12-31"],
+    ["env","Написал другу «я с вами» и сходил на первую тренировку","2026-12-03"],
+    ["env","Познакомился с 2 взрослыми предпринимателями-мусульманами в мечети после пятничной молитвы","2026-12-31"],
+    ["env","Сходил на 1 живое бизнес- или IT-мероприятие в Москве и познакомился там с 3 людьми","2026-12-31"],
+    ["reward","Отметил закрытие месяца в чайхане с друзьями, сделав заказ через свой сайт","2026-12-31"],
+    ["reward","Сделал фото с новым MacBook и опубликовал его в блоге как итог первого этапа",null]];
+  return L.map(([sphere,text,due],i)=>({id:rid(),n:i+1,sphere,text,due,status:"todo"}));
+}
 
 function defaults(){
   return {
@@ -809,6 +854,10 @@ function applyLoaded(obj){
   S.food={...D.food,...S.food,profile:{...D.food.profile,...(S.food.profile||{})}};
   S.money={...D.money,...S.money};
   S.health={...D.health,...S.health};S.focus={...D.focus,...S.focus};S.journal={days:{},...(S.journal||{})};
+  if(!Object.getOwnPropertyDescriptor(S,"aims"))Object.defineProperty(S,"aims",{get(){return S.meta.aims},set(v){S.meta.aims=v},configurable:true});
+  if(!Array.isArray(S.meta.aims))S.meta.aims=[];
+  if(!S.meta.aims.length&&!S.meta.aimsSeeded){S.meta.aims=seedAims();S.meta.aimsSeeded=true}
+  if(!S.meta.goalsTab1){S.meta.goalsTab1=true;if(Array.isArray(S.settings.widgets)&&!S.settings.widgets.includes("aims"))S.settings.widgets.unshift("aims")}
 }
 async function boot(){
   const local=lsRead();
@@ -950,8 +999,8 @@ function ring(frac,val,sub,color="var(--accent)"){
 
 /* ---------- navigation ---------- */
 const VIEWS=[
-  ["overview","Главная","home"],["calendar","Календарь","cal"],["board","Положняк","tasks"],["notes","Заметки","note"],
-  ["habits","Привычки","habit"],["health","Здоровье","health"],["recipes","Рецепты","recipe"],["money","Финансы","money"],
+  ["overview","Главная","home"],["calendar","Календарь","cal"],["goals","Цели","target"],["notes","Заметки","note"],
+  ["habits","Привычки","habit"],["health","Здоровье","health"],["recipes","Рецепты","recipe"],["money","Финансы","money"],["board","Положняк","tasks"],
   ["assistant","Ассистент","ai"],["prefs","Настройки","set"]].filter(v=>!(STANDALONE&&v[0]==="assistant"));
 const ui={seen:{},evEdit:null,view:"overview",jDay:null,bodyTab:"food",calSel:today(),calWeek:null,noteId:null,noteEditing:false,noteQ:"",armed:null,chatId:null,busy:false,taskTagFilter:""};
 function pruneNotes(keep){const n0=S.notes.length;S.notes=S.notes.filter(n=>n.id===keep||(n.title||"").trim()||(n.body||"").trim());if(S.notes.length!==n0)persist("notes")}
@@ -987,7 +1036,7 @@ function renderChrome(){
 let lastView=null;
 function render(enter){
   renderChrome();
-  const fn={overview:vOverview,board:vBoard,journal:vJournal,niyyah:vNiyyah,recipes:vRecipes,tasks:vTasks,calendar:vCalendar,habits:vHabits,health:vHealth,money:vMoney,notes:vNotes,assistant:vAssistant,prefs:vPrefs}[ui.view];
+  const fn={overview:vOverview,goals:vGoals,board:vBoard,journal:vJournal,niyyah:vNiyyah,recipes:vRecipes,tasks:vTasks,calendar:vCalendar,habits:vHabits,health:vHealth,money:vMoney,notes:vNotes,assistant:vAssistant,prefs:vPrefs}[ui.view];
   const y=window.scrollY,cs=$("#weekb")?.scrollTop;
   const ae=document.activeElement;let fk=null,fsel=null;
   if(ae&&ae!==document.body&&$("#view").contains(ae)&&ae.matches("input,textarea,select")){fk=ae.id?"#"+ae.id:(ae.name&&ae.form?.dataset.f?`form[data-f="${ae.form.dataset.f}"]${ae.form.dataset.bucket?`[data-bucket="${ae.form.dataset.bucket}"]`:""} [name="${ae.name}"]`:null);try{fsel=ae.selectionStart}catch{}}
@@ -1055,8 +1104,8 @@ function ftToggle(){
 function greet(){const h=new Date().getHours();return h<5?"Доброй ночи":h<12?"Доброе утро":h<18?"Добрый день":"Добрый вечер"}
 function quickActions(){return`<div class="qa">${[["income","plus","Доход"],["expense","money","Расход"],["meal","food","Еда"],["task","tasks","Задача"],["workout","gym","Тренировка"]].map(([k,i,l])=>`<button data-a="qs" data-v="${k}">${ic(i,"s")}${l}</button>`).join("")}</div>`}
 const PCOL={"Привычки":"var(--c1)","Сон":"var(--c4)","Вода":"var(--c6)","Питание":"var(--c2)","Движение":"var(--c5)"};
-const WDEF=["water","spent","tasksStat","chart","habits","todayTasks","food","health","events"];
-const WCAT={water:["Вода","drop","Сколько выпито, добавить одним касанием"],spent:["Расходы за месяц","money","Потрачено и остаток"],balance:["Всего денег","money","Сумма на всех счетах"],budget:["Бюджет и накопления","money","Сколько осталось из бюджета"],
+const WDEF=["aims","water","spent","tasksStat","chart","habits","todayTasks","food","health","events"];
+const WCAT={aims:["Цели до 31 декабря","target","Прогресс по целям месяца"],water:["Вода","drop","Сколько выпито, добавить одним касанием"],spent:["Расходы за месяц","money","Потрачено и остаток"],balance:["Всего денег","money","Сумма на всех счетах"],budget:["Бюджет и накопления","money","Сколько осталось из бюджета"],
   tasksStat:["Задачи: счётчик","tasks","Сколько сделано сегодня"],todayTasks:["Задачи на сегодня","tasks","Список с галочками"],habits:["Привычки","habit","Отметить одним касанием"],chart:["Продуктивность","home","График счёта дня"],
   food:["Питание","food","Калории и БЖУ за сегодня"],workouts:["Тренировки","gym","Сколько за неделю"],steps:["Шаги","steps","Шаги за сегодня"],sleep:["Сон","bed","Сколько спали"],mood:["Настроение","mood","Отметить настроение"],
   health:["Здоровье сегодня","health","Вода, сон, шаги, настроение"],events:["Ближайшие события","cal","Из календаря"],notes:["Заметки","note","Последняя заметка"]};
@@ -1087,6 +1136,7 @@ function vOverview(){
   const G=S.settings.goals,bal=totalBal(),ws=weekStart(d),wk=S.workouts.filter(w=>parse(w.date)>=ws);
   const note=S.notes.slice().sort((a,b)=>(b.pinned-a.pinned)||(b.updated-a.updated))[0];
   const WG={
+    aims:{w:0,h:aimsWidget},
     water:{w:0,h:()=>`<button class="gcard grad-blue" data-a="qs" data-v="water" aria-label="Добавить воду">
       <span class="gicon">${ic("drop","s")}</span><span class="garrow">${ic("plus","s")}</span>
       <span><span class="gl">Вода сегодня</span><span class="gv" style="display:block">${fmt1((l.water||0)/1000)}<small> из ${fmt1(S.settings.goals.water/1000)} л</small></span><span class="gl" style="display:block;margin-top:4px">Нажмите и выберите, сколько выпили</span></span>
@@ -1467,6 +1517,38 @@ function vNiyyah(){
     <form class="card ny-add" data-f="ny-add"><b>Своё намерение</b><input class="in" name="title" placeholder="Например: иду в мечеть" required autocomplete="off" maxlength="60"><textarea class="in" name="items" rows="3" placeholder="Каждое намерение с новой строки" maxlength="600"></textarea><button class="btn pri" type="submit">${ic("plus","s")}Добавить</button></form>
   </div>`;
 }
+function aimLi(a){
+  const T=today(),late=a.status!=="done"&&a.due&&a.due<T,sp=SPH[a.sphere]||SPH.biz;
+  const yr=a.due&&a.due.slice(0,4)!==String(new Date().getFullYear())?" "+a.due.slice(0,4):"";
+  return`<div class="aim ${a.status==="done"?"done":""}"><span class="aim-n mono">${a.n}</span><button class="aim-b" data-a="qs" data-v="aimEdit" data-id="${a.id}" aria-label="Изменить цель ${a.n}"><span class="t">${esc(a.text)}</span><span class="row" style="gap:2px 10px"><span class="chip"><span class="tag-dot" style="background:${sp[1]}"></span>${sp[0]}</span><span class="meta">${aimType(a)==="tac"?"тактика":"стратегия"}${a.due?` · до ${dLabel(a.due)}${yr}`:""}</span>${late?`<span class="meta late">просрочено</span>`:""}</span></button><button class="ast ast-${a.status}" data-a="aim-st" data-id="${a.id}" aria-label="Статус: ${AST[a.status]}. Нажмите, чтобы сменить">${AST[a.status]}</button></div>`;
+}
+function aimsWidget(){
+  const A=S.aims,done=A.filter(a=>a.status==="done").length,pct=A.length?Math.round(done/A.length*100):0,left=Math.max(0,daysBetween(today(),FINISH));
+  const next=A.filter(a=>a.status!=="done"&&aimType(a)==="tac").sort((a,b)=>((a.status==="doing"?0:1)-(b.status==="doing"?0:1))||(a.due||"9").localeCompare(b.due||"9")).slice(0,3);
+  return`<div class="card"><div class="card-h"><h2>${ic("target","s")}Цели до 31 декабря</h2><a class="meta" href="#goals">Все цели</a></div>
+    <div class="stat"><span class="val">${cnt("aw",pct)}<small>%</small></span><span class="lbl">${done} из ${A.length} выполнено · ${left} ${plural(left,"день","дня","дней")} до финиша</span></div>
+    <div class="meter acc"><i style="width:${pct}%"></i></div>
+    <div class="list">${next.map(aimLi).join("")||`<div class="empty">Все цели на декабрь выполнены</div>`}</div></div>`;
+}
+function vGoals(){
+  const T=today(),A=S.aims,f=ui.aimF||"";
+  const done=A.filter(a=>a.status==="done").length,doing=A.filter(a=>a.status==="doing").length;
+  const pct=A.length?Math.round(done/A.length*100):0,left=Math.max(0,daysBetween(T,FINISH));
+  const tac=A.filter(a=>aimType(a)==="tac"),tacDone=tac.filter(a=>a.status==="done").length;
+  const bySph=Object.keys(SPH).map(k=>[k,A.filter(a=>a.sphere===k)]);
+  const shown=a=>!f||aimType(a)===f;
+  return`${head("Цели",`Мастермайнд до 31 декабря 2026 · ${left} ${plural(left,"день","дня","дней")} осталось`,`<button class="btn pri" data-a="qs" data-v="aimNew">${ic("plus","s")}Цель</button>`)}
+  <div class="grid g-main-r">
+    <div class="gcard grad-blue"><span class="gicon">${ic("target","s")}</span>
+      <span><span class="gl">Выполнено целей</span><span class="gv" style="display:block">${cnt("gp",done)}<small>/${A.length}</small></span></span>
+      <span class="gfoot"><span>В работе<b>${doing}</b></span><span class="r">На декабрь<b>${tacDone}/${tac.length}</b></span></span></div>
+    <div class="card"><div class="card-h"><h2>Прогресс по сферам</h2><span class="meta">${pct}% всех целей</span></div>
+      <div class="list">${bySph.filter(([,l])=>l.length).map(([k,l])=>{const d=l.filter(a=>a.status==="done").length,w=l.filter(a=>a.status==="doing").length;return`<div class="li" style="flex-wrap:wrap;gap:6px 10px"><span class="tag-dot" style="background:${SPH[k][1]}"></span><span class="t">${SPH[k][0]}</span><span class="r">${d}/${l.length}</span><div class="stack" style="flex-basis:100%;height:6px;background:var(--raised)"><i style="width:${d/l.length*100}%;background:${SPH[k][1]}"></i><i style="width:${w/l.length*100}%;background:${SPH[k][1]};opacity:.35"></i></div></div>`}).join("")||`<div class="empty">Целей пока нет</div>`}</div></div>
+  </div>
+  <div class="row">${[["","Все"],["tac","На декабрь"],["str","Стратегия"]].map(([k,l])=>`<button class="btn sm ${f===k?"pri":"ghost"}" data-a="aim-f" data-v="${k}">${l}</button>`).join("")}</div>
+  <div class="aim-grid">${bySph.map(([k,l])=>{const L=l.filter(shown).sort((a,b)=>a.n-b.n);if(!L.length&&f)return"";return`<section class="card"><div class="card-h"><h2><span class="tag-dot" style="background:${SPH[k][1]}"></span>${SPH[k][0]}</h2><span class="meta">${l.filter(a=>a.status==="done").length}/${l.length}</span></div><div class="list">${L.map(aimLi).join("")||`<div class="empty">Целей нет</div>`}</div><button class="btn sm ghost" style="align-self:flex-start" data-a="qs" data-v="aimNew" data-id="${k}">${ic("plus","s")}Добавить цель</button></section>`}).join("")}</div>
+  <p class="meta">Нажмите на статус, чтобы переключить: не начато → в работе → готово. Нажмите на текст, чтобы изменить цель или срок. Цели со сроком до 31 декабря — тактика, остальные — стратегия</p>`;
+}
 /* ---------- Положняк: цель, 2 проекта + 1 хобби, Надо/Делаю/Готово, 3 в «Делаю», положняки (по гайду НЕКУРС) ---------- */
 const BD_COL={p:"срочно",y:"средне",g:"несрочно",o:"жду других"},BD_MAX_DOING=3,BD_MAX_TODO=3,BD_MAX_DAILY=6;
 function bdState(){
@@ -1705,6 +1787,7 @@ function vAssistant(){
 function contextText(only){
   const T=today(),d=new Date(),see=only?Object.fromEntries(only.map(k=>[k,true])):S.settings.aiSee,L=[];
   L.push(`Сегодня ${WDL[d.getDay()]}, ${dLabel(T)} ${d.getFullYear()}, время ${pad(d.getHours())}:${pad(d.getMinutes())}.`);
+  if(!only&&S.aims&&S.aims.length)L.push("Цели до 31 декабря: "+S.aims.filter(a=>a.status!=="done").slice(0,25).map(a=>`${a.n}. ${a.text} [${AST[a.status]}${a.due?`, срок ${a.due}`:""}]`).join("; ")+`. Выполнено ${S.aims.filter(a=>a.status==="done").length} из ${S.aims.length}.`);
   if(see.tasks){const o=openTasks();L.push(`Задачи открытые (${o.length}): `+o.slice(0,25).map(t=>`${t.title} [${{today:"сегодня",week:"на неделе",later:"потом"}[t.bucket]}${t.due?`, срок ${t.due}`:""}${t.due&&t.due<T?", ПРОСРОЧЕНА":""}]`).join("; "));L.push(`Сделано задач: ${S.tasks.filter(t=>t.done).length}.`)}
   if(see.calendar){const ev=S.events.filter(e=>e.date>=T&&e.date<=iso(addDays(d,7))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));L.push("События на 7 дней: "+(ev.map(e=>`${e.date} ${e.time} ${e.title} (${hm(e.dur||60)})`).join("; ")||"нет"))}
   if(see.habits&&S.habits.length){const d30=[...Array(30)].map((_,i)=>iso(addDays(d,i-29)));L.push("Привычки: "+S.habits.map(h=>`${h.name}: сегодня ${h.log[T]?"да":"нет"}, серия ${streak(h)}, за 30 дней ${d30.filter(x=>h.log[x]).length}/30`).join("; "))}
@@ -1769,6 +1852,13 @@ async function ask(q){
 function toast(msg,undo){const t=$("#toast");ui.undo=undo||null;t.innerHTML=esc(msg)+(undo?`<button data-a="undo">Отменить</button>`:"");t.classList.add("show");clearTimeout(ui.toastT);ui.toastT=setTimeout(()=>{t.classList.remove("show");ui.undo=null},undo?5000:2200)}
 const hl=()=>S.health.log[today()]=S.health.log[today()]||{};
 const QS={
+  aimNew:{t:"Новая цель",f:[["text","text","Как уже свершившийся факт: «Заработал…», «Запустил…»",1],["due","date","Срок"]],chips:Object.entries(SPH).map(([k,v])=>[k,v[0]]),def:"biz",hint:"Срок можно не указывать. Цель со сроком до 31 декабря считается тактикой, позже или без срока — стратегией",
+    pre:q=>{if(SPH[q.id])q.chip=q.id;return{}},
+    save:(v,ch)=>{const text=($("#qsPanel form").elements.text?.value||"").trim();if(!text)return{err:"Напишите цель"};S.aims.push({id:rid(),n:S.aims.reduce((m,a)=>Math.max(m,a.n||0),0)+1,sphere:SPH[ch]?ch:"biz",text:text.slice(0,300),due:/^\d{4}-\d\d-\d\d$/.test(v.due)?v.due:null,status:"todo"});persist("meta");return"Цель добавлена"}},
+  aimEdit:{t:"Цель",f:[["text","text","Цель",1],["due","date","Срок"]],chips:Object.entries(SPH).map(([k,v])=>[k,v[0]]),del:1,hint:"Очистите срок, чтобы цель стала стратегической",
+    pre:q=>{const a=S.aims.find(x=>x.id===q.id)||{};q.chip=a.sphere||"biz";return{text:a.text,due:a.due||""}},
+    save:(v,ch,q)=>{const a=S.aims.find(x=>x.id===q.id);if(!a)return{err:"Цель не найдена"};const text=($("#qsPanel form").elements.text?.value||"").trim();if(!text)return{err:"Напишите цель"};a.text=text.slice(0,300);a.due=/^\d{4}-\d\d-\d\d$/.test(v.due)?v.due:null;if(SPH[ch])a.sphere=ch;persist("meta");return"Цель сохранена"},
+    remove:q=>{S.aims=S.aims.filter(x=>x.id!==q.id);persist("meta");return"Цель удалена"}},
   income:{t:"Доход",f:[["amount","number","Сумма, ₽",1],["note","text","Откуда, например «Зарплата»"]],acc:1,
     save:(v,ch,q)=>{const a=Math.round(+v.amount);if(!(a>0))return{err:"Введите сумму больше нуля"};S.money.tx.push({id:rid(),date:today(),type:"inc",amount:a,cat:"other",note:v.note||"Доход",acc:q.acc||""});const A=S.money.accounts.find(x=>x.id===q.acc);if(A)A.balance+=a;ui.lastAcc=q.acc;persist("money");return`Доход ${rub(a)} записан`}},
   expense:{t:"Расход",f:[["amount","number","Сумма, ₽",1],["note","text","На что (необязательно)"]],chips:Object.entries(CATS).map(([k,v])=>[k,v[0]]),def:"food",acc:1,
@@ -1959,6 +2049,8 @@ document.addEventListener("click",e=>{
     case"ask-chip":{const t=$("#askQ");if(t){t.value=el.dataset.v||"";t.focus()}break}
     case"w-edit":ui.wEdit=!ui.wEdit;render();break;
     case"w-pick":openWidgetPicker();break;
+    case"aim-st":{const g=find("aims",id);if(!g)break;g.status={todo:"doing",doing:"done",done:"todo"}[g.status]||"doing";ui.flash=`[data-a="aim-st"][data-id="${id}"]`;commit("meta");if(g.status==="done")toast(`Цель ${g.n} выполнена`,()=>{g.status="doing";persist("meta")});break}
+    case"aim-f":ui.aimF=v;render();break;
     case"w-add":{const l=wList();l.push(v);S.settings.widgets=l;closeQS();commit("settings");toast(`Виджет «${WCAT[v][0]}» добавлен`);setTimeout(()=>{const b=document.querySelectorAll(".wbox");b[b.length-1]?.scrollIntoView({block:"center",behavior:"smooth"})},50);break}
     case"w-del":{const l=wList();const i=l.indexOf(v);if(i<0)break;l.splice(i,1);S.settings.widgets=l;commit("settings");toast(`Виджет «${WCAT[v][0]}» убран`,()=>{const x=wList();x.splice(i,0,v);S.settings.widgets=x;persist("settings")});break}
     case"w-up":case"w-down":{const l=wList();const i=l.indexOf(v),j=a==="w-up"?i-1:i+1;if(i<0||j<0||j>=l.length)break;[l[i],l[j]]=[l[j],l[i]];S.settings.widgets=l;commit("settings");break}
