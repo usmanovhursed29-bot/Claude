@@ -701,7 +701,7 @@ const ic=(id,cls="")=>`<svg class="i ${cls}" aria-hidden="true"><use href="#i-${
 
 /* ---------- state ---------- */
 const STANDALONE=true; /* true in the installable build */
-const BUILD="2876dd2b";
+const BUILD="b60fdfef";
 const AI_URL="https://kwantoww-ai.usmanovhursed747.workers.dev"; /* address of the advice server (ai-worker); empty = advice buttons hidden */
 const STEPS_SHORTCUT=""; /* iCloud link to a ready-made iPhone Shortcut that sends today's steps; empty = button hidden */
 window.addEventListener("error",e=>{const m=`${e.message||"ошибка"}${e.lineno?" · строка "+e.lineno:""}`;try{localStorage.setItem("kwantoww:lastError",new Date().toLocaleString("ru-RU")+" · "+m)}catch{}try{toast("Ошибка: "+m)}catch{}});
@@ -857,6 +857,12 @@ function applyLoaded(obj){
   if(!Object.getOwnPropertyDescriptor(S,"aims"))Object.defineProperty(S,"aims",{get(){return S.meta.aims},set(v){S.meta.aims=v},configurable:true});
   if(!Array.isArray(S.meta.aims))S.meta.aims=[];
   if(!S.meta.aims.length&&!S.meta.aimsSeeded){S.meta.aims=seedAims();S.meta.aimsSeeded=true}
+  var ui0=applyLoaded.u||(applyLoaded.u={});if(!Array.isArray(S.habits))S.habits=[];
+  if(!S.meta.coachHab2){[["Зал с другом",12],["Лёг до 23:30, телефон вне кровати",25]].forEach(([nm,n])=>{let h=S.habits.find(x=>(x.name||"").toLowerCase().startsWith(nm.toLowerCase()));
+    if(!h){h={id:rid(),name:nm,color:S.habits.length%HCOL.length,log:{},created:today()};S.habits.push(h)}h.goal={n,from:"2026-12-01",by:"2026-12-31"}});
+    S.meta.coachHab2=true;ui0.save=true}
+  if(Array.isArray(S.settings.widgets)&&!S.meta.homeClean1){S.meta.homeClean1=true;S.settings.widgets=S.settings.widgets.filter(k=>!["water","chart","food","workouts","steps","sleep","mood","health"].includes(k));if(!S.settings.widgets.includes("habits"))S.settings.widgets.splice(1,0,"habits");ui0.save=true}
+  if(ui0.save){ui0.save=false;try{lsWrite()}catch{}}
   if(!S.meta.goalsTab1){S.meta.goalsTab1=true;if(Array.isArray(S.settings.widgets)&&!S.settings.widgets.includes("aims"))S.settings.widgets.unshift("aims")}
 }
 async function boot(){
@@ -948,6 +954,9 @@ function dayScore(d){
   const W=parts.reduce((a,p)=>a+p[1],0);
   return{score:W?Math.round(parts.reduce((a,p)=>a+p[1]*p[2],0)/W*100):0,parts};
 }
+function habGoal(h){const g=h.goal;if(!g||!(g.n>0))return"";const c=Object.keys(h.log).filter(d=>h.log[d]&&d>=g.from&&d<=g.by).length;const T=today();
+  const left=Math.max(0,g.n-c),days=T>g.by?0:daysBetween(T<g.from?g.from:T,g.by)+1;
+  return`<span class="meta" style="display:block;margin-top:2px">${c>=g.n?`✓ цель выполнена: ${c} из ${g.n}`:`${c} из ${g.n} до ${dLabel(g.by)}${T<=g.by?` · осталось ${left}, дней ${days}`:" · срок прошёл"}`}</span>`}
 function streak(h){let n=0;let d=new Date();if(!h.log[iso(d)])d=addDays(d,-1);while(h.log[iso(d)]){n++;d=addDays(d,-1)}return n}
 function bestStreak(h){const ks=Object.keys(h.log).filter(k=>h.log[k]).sort();let best=0,cur=0,prev=null;ks.forEach(k=>{cur=prev&&daysBetween(prev,k)===1?cur+1:1;best=Math.max(best,cur);prev=k});return best}
 function monthTx(off=0){const t=new Date();const m=new Date(t.getFullYear(),t.getMonth()+off,1);const key=`${m.getFullYear()}-${pad(m.getMonth()+1)}`;return S.money.tx.filter(x=>x.date.startsWith(key))}
@@ -999,8 +1008,8 @@ function ring(frac,val,sub,color="var(--accent)"){
 
 /* ---------- navigation ---------- */
 const VIEWS=[
-  ["overview","Главная","home"],["calendar","Календарь","cal"],["goals","Цели","target"],["notes","Заметки","note"],
-  ["habits","Привычки","habit"],["health","Здоровье","health"],["recipes","Рецепты","recipe"],["money","Финансы","money"],["board","Положняк","tasks"],
+  ["overview","Главная","home"],["calendar","Календарь","cal"],["goals","Цели","target"],["habits","Привычки","habit"],
+  ["notes","Заметки","note"],["recipes","Рецепты","recipe"],["money","Финансы","money"],
   ["assistant","Ассистент","ai"],["prefs","Настройки","set"]].filter(v=>!(STANDALONE&&v[0]==="assistant"));
 const ui={seen:{},evEdit:null,view:"overview",jDay:null,bodyTab:"food",calSel:today(),calWeek:null,noteId:null,noteEditing:false,noteQ:"",armed:null,chatId:null,busy:false,taskTagFilter:""};
 function pruneNotes(keep){const n0=S.notes.length;S.notes=S.notes.filter(n=>n.id===keep||(n.title||"").trim()||(n.body||"").trim());if(S.notes.length!==n0)persist("notes")}
@@ -1104,11 +1113,11 @@ function ftToggle(){
 function greet(){const h=new Date().getHours();return h<5?"Доброй ночи":h<12?"Доброе утро":h<18?"Добрый день":"Добрый вечер"}
 function quickActions(){return`<div class="qa">${[["income","plus","Доход"],["expense","money","Расход"],["meal","food","Еда"],["task","tasks","Задача"],["workout","gym","Тренировка"]].map(([k,i,l])=>`<button data-a="qs" data-v="${k}">${ic(i,"s")}${l}</button>`).join("")}</div>`}
 const PCOL={"Привычки":"var(--c1)","Сон":"var(--c4)","Вода":"var(--c6)","Питание":"var(--c2)","Движение":"var(--c5)"};
-const WDEF=["aims","water","spent","tasksStat","chart","habits","todayTasks","food","health","events"];
-const WCAT={aims:["Цели до 31 декабря","target","Прогресс по целям месяца"],water:["Вода","drop","Сколько выпито, добавить одним касанием"],spent:["Расходы за месяц","money","Потрачено и остаток"],balance:["Всего денег","money","Сумма на всех счетах"],budget:["Бюджет и накопления","money","Сколько осталось из бюджета"],
-  tasksStat:["Задачи: счётчик","tasks","Сколько сделано сегодня"],todayTasks:["Задачи на сегодня","tasks","Список с галочками"],habits:["Привычки","habit","Отметить одним касанием"],chart:["Продуктивность","home","График счёта дня"],
-  food:["Питание","food","Калории и БЖУ за сегодня"],workouts:["Тренировки","gym","Сколько за неделю"],steps:["Шаги","steps","Шаги за сегодня"],sleep:["Сон","bed","Сколько спали"],mood:["Настроение","mood","Отметить настроение"],
-  health:["Здоровье сегодня","health","Вода, сон, шаги, настроение"],events:["Ближайшие события","cal","Из календаря"],notes:["Заметки","note","Последняя заметка"]};
+const WDEF=["aims","habits","todayTasks","spent","events","notes"];
+const WCAT={aims:["Цели до 31 декабря","target","Прогресс по целям месяца"],spent:["Расходы за месяц","money","Потрачено и остаток"],balance:["Всего денег","money","Сумма на всех счетах"],budget:["Бюджет и накопления","money","Сколько осталось из бюджета"],
+  tasksStat:["Задачи: счётчик","tasks","Сколько сделано сегодня"],todayTasks:["Задачи на сегодня","tasks","Список с галочками"],habits:["Привычки","habit","Отметить одним касанием"],
+  
+  events:["Ближайшие события","cal","Из календаря"],notes:["Заметки","note","Последняя заметка"]};
 function wList(){return (S.settings.widgets||WDEF).slice()}
 function openWidgetPicker(){
   const have=new Set(wList());const opts=Object.keys(WCAT).filter(k=>!have.has(k));
@@ -1196,11 +1205,10 @@ function vOverview(){
       ${note?`<button class="note-item" data-a="w-note" data-id="${note.id}"><span class="nt">${note.pinned?ic("pin","s")+" ":""}${esc(note.title||"Без названия")}</span><span class="np" style="white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical">${esc((note.body||"").slice(0,200)||"Пусто")}</span></button>`:`<div class="empty">Заметок пока нет</div>`}
       <button class="btn" data-a="w-newnote">${ic("plus","s")}Новая заметка</button></div>`}
   };
-  const list=(S.settings.widgets||WDEF).filter(k=>WG[k]);
+  const list=(S.settings.widgets||WDEF).filter(k=>WG[k]&&WCAT[k]);
   const ed=!!ui.wEdit;
   return`${head(`${greet()}${name?", "+esc(name):""}`,"Посмотрим, как проходит день",adviceBtn("overview")+askBtn())}
-  ${quickActions()}
-  <div class="scoreblock">
+  <div class="scoreblock" hidden>
     <span class="sec">${per==="w"?"Средний счёт за неделю":per==="m"?"Средний счёт за месяц":"Счёт дня"}</span>
     <div class="row" style="gap:16px;align-items:flex-end"><span class="bigscore">${shown!=null?cnt("score"+per,shown):"—"}</span>
       <span class="meta" style="padding-bottom:8px">${per!=="d"?`дней с данными: ${per==="w"?W7.n:M30.n}`:sc.score!=null&&yS!=null?`${sc.score-yS>=0?"+":""}${fmt(sc.score-yS)} к вчера<br>`:""}${known.length>1?`лучший за 2 недели: ${Math.max(...known)}`:sc.score==null?"Отметьте привычку, воду, сон или шаги, и появится счёт":""}</span></div>
@@ -1307,7 +1315,7 @@ function vHabits(){
   </div>`}
   ${H.length?`<div class="card-h"><h2>Сегодня</h2><span class="meta">нажмите круг, чтобы отметить</span></div>`:""}
   <div class="hab-grid">${H.map(h=>{const c=HCOL[h.color%HCOL.length];const on=!!h.log[T];const r=d30.filter(x=>h.log[x]).length;
-    return`<div class="card tight"><div class="card-h"><div style="min-width:0"><h2 style="overflow-wrap:anywhere">${esc(h.name)}</h2></div><button class="bigcheck ${on?"on":""}" style="${on?`background:${c}`:""}" data-a="hab" data-id="${h.id}" data-d="${T}" aria-pressed="${on}" aria-label="Отметить сегодня">${ic("check")}</button></div>
+    return`<div class="card tight"><div class="card-h"><div style="min-width:0"><h2 style="overflow-wrap:anywhere">${esc(h.name)}</h2>${habGoal(h)}</div><button class="bigcheck ${on?"on":""}" style="${on?`background:${c}`:""}" data-a="hab" data-id="${h.id}" data-d="${T}" aria-pressed="${on}" aria-label="Отметить сегодня">${ic("check")}</button></div>
       <div class="days7">${d7.map(x=>`<span class="wd">${WD[parse(x).getDay()]}</span>`).join("")}${d7.map(x=>`<button class="${h.log[x]?"on":""}" style="${h.log[x]?`background:${c}`:""}" data-a="hab" data-id="${h.id}" data-d="${x}" aria-label="${dLabel(x)}" aria-pressed="${!!h.log[x]}"></button>`).join("")}</div>
       <div class="meter"><i style="width:${Math.round(r/span(h)*100)}%;background:${c}"></i></div>
       <div class="row" style="justify-content:space-between"><span class="meta">серия ${streak(h)} · ${Math.round(r/span(h)*100)}% за ${span(h)} ${plural(span(h),"день","дня","дней")}</span><button class="btn sm ghost tdel" data-a="hab-del" data-id="${h.id}" aria-label="Удалить привычку" title="Удалить">${ic("trash","s")}</button></div></div>`}).join("")}
