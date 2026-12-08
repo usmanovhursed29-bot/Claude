@@ -1,0 +1,107 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D-персонаж</title>
+<style>html,body{margin:0;height:100%;background:#0d1322;overflow:hidden}#c{display:block}
+#hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);font:600 13px/1 -apple-system,Segoe UI,sans-serif;color:#9fb0d6;background:rgba(10,16,30,.6);padding:8px 14px;border-radius:30px}</style>
+</head><body>
+<canvas id="c"></canvas>
+<div id="hint">Зажми и води мышкой / пальцем — персонаж повернётся</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script>
+const THREE=window.THREE;
+const cv=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+// фон-градиент
+scene.background=(()=>{const c=document.createElement('canvas');c.width=2;c.height=256;const g=c.getContext('2d').createLinearGradient(0,0,0,256);g.addColorStop(0,'#1b2banner'.replace('banner','240'));g.addColorStop(1,'#0a1020');const x=c.getContext('2d');x.fillStyle=g;x.fillRect(0,0,2,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+
+const camera=new THREE.PerspectiveCamera(32,1,0.1,100);
+camera.position.set(0,2.0,8.2);camera.lookAt(0,1.7,0);
+
+// свет
+scene.add(new THREE.HemisphereLight(0xcfe0ff,0x20283a,0.75));
+const key=new THREE.DirectionalLight(0xfff0d8,2.1);key.position.set(4,7,5);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);key.shadow.camera.near=1;key.shadow.camera.far=30;
+key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=6;key.shadow.camera.bottom=-2;key.shadow.bias=-0.0004;
+scene.add(key);
+const rim=new THREE.DirectionalLight(0x8fb0ff,0.8);rim.position.set(-5,4,-4);scene.add(rim);
+
+// пол
+const ground=new THREE.Mesh(new THREE.CircleGeometry(9,64),new THREE.MeshStandardMaterial({color:0x121a2e,roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+const mat=(c,r=0.55,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const SKIN=0xf3e7da, HAIR=0x6b7a8c, JACKET=0x8aa172, JACKET_D=0x6f865b, JEANS=0x2f3d63, DARK=0x20242c, WHITE=0xf4f1ea;
+const hero=new THREE.Group();scene.add(hero);
+function add(geo,material,x,y,z,g=hero){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+
+// ноги (джинсы) + ботинки
+for(const s of [-1,1]){
+  const leg=add(new THREE.CapsuleGeometry(0.22,0.95,8,16),mat(JEANS,0.8),s*0.33,0.75,0);
+  add(new THREE.BoxGeometry(0.34,0.18,0.5),mat(DARK,0.6),s*0.33,0.12,0.08); // ботинок
+}
+// торс — куртка
+const torso=add(new THREE.CapsuleGeometry(0.62,0.7,10,20),mat(JACKET,0.65),0,1.9,0);
+torso.scale.set(1,1,0.72);
+// молния
+add(new THREE.BoxGeometry(0.05,1.15,0.04),mat(WHITE,0.5),0,1.95,0.46);
+// воротник
+const col=add(new THREE.TorusGeometry(0.32,0.12,12,24,Math.PI),mat(JACKET_D,0.6),0,2.45,0.05);col.rotation.x=1.2;
+// руки
+for(const s of [-1,1]){
+  const arm=add(new THREE.CapsuleGeometry(0.19,0.9,8,16),mat(JACKET,0.65),s*0.82,1.95,0);
+  arm.rotation.z=s*0.18;
+  add(new THREE.SphereGeometry(0.17,20,20),mat(SKIN,0.6),s*0.9,1.38,0.03); // кисть
+}
+// шея
+add(new THREE.CylinderGeometry(0.2,0.24,0.3,20),mat(SKIN,0.6),0,2.62,0);
+// голова
+const head=new THREE.Group();head.position.set(0,3.05,0);hero.add(head);
+const face=add(new THREE.SphereGeometry(0.6,32,32),mat(SKIN,0.55),0,0,0,head);
+face.scale.set(1,1.05,0.96);
+// глаза
+for(const s of [-1,1]){
+  const eye=add(new THREE.SphereGeometry(0.06,20,20),mat(0x262a33,0.25),s*0.2,0.0,0.55,head);
+  eye.scale.set(1,1.15,0.7);
+  add(new THREE.SphereGeometry(0.02,8,8),mat(0xffffff,0.2),s*0.22+0.02,0.06,0.58,head); // блик
+}
+// брови
+for(const s of [-1,1]){const b=add(new THREE.BoxGeometry(0.18,0.03,0.03),mat(HAIR,0.6),s*0.22,0.17,0.55,head);b.rotation.z=-s*0.1}
+// лёгкая улыбка (тор, половина)
+const sm=add(new THREE.TorusGeometry(0.14,0.018,8,24,Math.PI),mat(0xcb9480,0.5),0,-0.16,0.56,head);sm.rotation.z=Math.PI;
+// волосы — зачёс наверх
+const hair=new THREE.Group();head.add(hair);
+const cap=add(new THREE.SphereGeometry(0.63,32,24,0,Math.PI*2,0,Math.PI*0.62),mat(HAIR,0.7),0,0.08,0,hair);
+cap.scale.set(1.02,1.05,1);
+// «чёлка-зачёс» вверх
+for(let i=0;i<7;i++){const a=(i/6-0.5)*1.2;const q=add(new THREE.ConeGeometry(0.1,0.42,10),mat(HAIR,0.7),Math.sin(a)*0.34,0.56,Math.cos(a)*0.18+0.12,hair);q.rotation.x=-0.5;q.rotation.z=-a*0.5}
+
+hero.position.y=0;
+// контроллер вращения (мышь/тач) + автоповорот
+let rotY=0.5,rotX=0,drag=false,px=0,py=0,auto=true,lastInput=0;
+function onDown(x,y){drag=true;px=x;py=y;auto=false;lastInput=performance.now()}
+function onMove(x,y){if(!drag)return;rotY+=(x-px)*0.01;rotX=Math.max(-0.5,Math.min(0.5,rotX+(y-py)*0.006));px=x;py=y}
+function onUp(){drag=false;lastInput=performance.now()}
+cv.addEventListener('mousedown',e=>onDown(e.clientX,e.clientY));
+addEventListener('mousemove',e=>onMove(e.clientX,e.clientY));addEventListener('mouseup',onUp);
+cv.addEventListener('touchstart',e=>{onDown(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+cv.addEventListener('touchmove',e=>{onMove(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+addEventListener('touchend',onUp);
+
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+// для рендера оборота: window.setAngle(rad)
+window.setAngle=a=>{rotY=a;rotX=0;auto=false};
+function tick(now){
+  if(auto)rotY+=0.006; else if(now-lastInput>3500)auto=true;
+  hero.rotation.y=rotY;hero.rotation.x=rotX*0.4;head.rotation.x=rotX*0.3;
+  renderer.render(scene,camera);requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+window.__ready=true;
+</script>
+</body></html>
