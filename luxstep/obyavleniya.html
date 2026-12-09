@@ -1,0 +1,130 @@
+<title>LUX STEP объявления</title>
+<meta name="claude:search" content="Помощник для объявлений обувного магазина на Авито. Загружаете фото пары, вводите модель, размеры и цену — страница рисует квадратную обложку в чёрно-серебряном стиле и пишет готовый заголовок и описание, которые можно скопировать. Похоже на конструктор карточек товара для маркетплейса.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool for a small shop owner
+   IDEA a boutique price card: dark velvet, silver lettering, one shoe in the light
+   PICTURE the live 1080px cover itself, drawn on canvas as fields change
+   COLOUR near-black ground, silver ink, one cool steel accent, white text
+   TYPE Cinzel for the brand mark + Montserrat for everything else
+   LAYOUT laptop: form left, cover + text right; phone: cover first, then form, then text */
+:root{color-scheme:dark;--bg:#0c0c0e;--panel:#16161a;--line:#2b2c31;--ink:#eef0f3;--mute:#9aa0a8;--silver:#cfd3d9;--acc:#8fb4ff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1300px;margin:0 auto}
+h1{font:600 clamp(28px,4vw,44px)/1.05 Cinzel,serif;letter-spacing:.08em;margin:0;background:linear-gradient(180deg,#fff,#c9cdd3 55%,#8d939b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mute);margin:8px 0 0;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;margin-top:26px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.f{display:grid;gap:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+input,select,textarea{font:500 16px Montserrat,sans-serif;color:var(--ink);background:#0f0f12;border:1px solid var(--line);border-radius:12px;padding:12px 13px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.drop{border:1.5px dashed #3a3c43;border-radius:14px;padding:16px;text-align:center;color:var(--mute);font-size:14px;cursor:pointer}
+.drop:hover{border-color:var(--silver);color:var(--ink)}
+.drop input{display:none}
+.sizes{display:flex;flex-wrap:wrap;gap:6px}
+.sz{font:600 14px Montserrat;background:#0f0f12;color:var(--mute);border:1px solid var(--line);border-radius:10px;min-width:44px;height:40px;cursor:pointer}
+.sz.on{background:var(--silver);color:#111;border-color:var(--silver)}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink);font-weight:500}
+.chk input{width:20px;height:20px;padding:0}
+.out{display:grid;gap:16px;position:sticky;top:12px}
+canvas{width:100%;aspect-ratio:1;border-radius:16px;display:block;border:1px solid var(--line)}
+#coverImg{width:100%;border-radius:16px;display:block}
+.hint{font-size:13px;color:var(--mute)}
+.tx h3{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tx pre{white-space:pre-wrap;font:15px/1.55 Montserrat,sans-serif;background:#0f0f12;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0;overflow-wrap:anywhere}
+.btn{font:700 14px Montserrat;background:var(--silver);color:#111;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.ok{background:#7fd69a}
+.cnt{font-weight:500}
+.cnt.bad{color:#ff8b8b}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.out{position:static;order:-1}}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band">
+<h1>LUX STEP</h1>
+<p class="sub">Помощник для объявлений на Авито. Загрузите фото пары и заполните поля — справа появятся обложка и готовый текст. Сейчас стоит пример.</p>
+<div class="grid">
+<form class="card f" id="fm">
+<label class="drop" id="drop">Нажмите, чтобы выбрать фото пары<br><span class="hint">лучше на светлом однотонном фоне</span><input type="file" id="photo" accept="image/*"></label>
+<div class="row"><label>Тип<select id="type"><option>Кроссовки</option><option>Кеды</option><option>Ботинки</option><option>Лоферы</option><option>Туфли</option><option>Сапоги</option><option>Слипоны</option></select></label>
+<label>Для кого<select id="who"><option>мужские</option><option>женские</option><option>унисекс</option><option>детские</option></select></label></div>
+<label>Бренд и модель<input id="model" value="New Balance 530" autocomplete="off"></label>
+<div class="row"><label>Цвет<input id="color" value="белые с серебром"></label><label>Материал<input id="mat" value="сетка и экокожа"></label></div>
+<div class="row"><label>Цена, ₽<input id="price" inputmode="numeric" value="6990"></label><label>Состояние<select id="cond"><option>новые</option><option>новые, без коробки</option><option>б/у, отличное</option><option>б/у, хорошее</option></select></label></div>
+<label>Размеры в наличии<div class="sizes" id="sizes"></div></label>
+<label>Город<input id="city" value="Москва"></label>
+<div class="f" style="gap:8px">
+<label class="chk"><input type="checkbox" id="o1" checked>Авито Доставка</label>
+<label class="chk"><input type="checkbox" id="o2" checked>Примерка перед оплатой</label>
+<label class="chk"><input type="checkbox" id="o3" checked>Обмен размера</label>
+</div>
+<label>Добавить от себя (необязательно)<textarea id="extra" rows="2" placeholder="Например: удобная колодка, лёгкие, на каждый день"></textarea></label>
+</form>
+<div class="out">
+<div><canvas id="cv" width="1080" height="1080"></canvas><img id="coverImg" alt="Обложка объявления" hidden></div>
+<p class="hint" id="saveHint">Чтобы сохранить обложку: <b>нажмите на неё и удерживайте</b> → «Сохранить изображение». На компьютере — правой кнопкой → «Сохранить картинку как».</p>
+<div class="card tx"><h3><span>Заголовок <span class="cnt" id="tcnt"></span></span><button class="btn" data-c="title" type="button">Копировать</button></h3><pre id="title"></pre></div>
+<div class="card tx"><h3><span>Описание</span><button class="btn" data-c="desc" type="button">Копировать</button></h3><pre id="desc"></pre></div>
+</div>
+</div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SZ=[35,36,37,38,39,40,41,42,43,44,45,46];
+let picked=new Set([40,41,42,43]),img=null;
+$('sizes').innerHTML=SZ.map(s=>`<button type="button" class="sz${picked.has(s)?' on':''}" data-s="${s}">${s}</button>`).join('');
+$('sizes').addEventListener('click',e=>{const b=e.target.closest('.sz');if(!b)return;const s=+b.dataset.s;picked.has(s)?picked.delete(s):picked.add(s);b.classList.toggle('on');render()});
+$('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{img=i;render()};i.src=r.result};r.readAsDataURL(f)});
+$('fm').addEventListener('input',render);$('fm').addEventListener('submit',e=>e.preventDefault());
+const money=v=>(+String(v).replace(/\D/g,'')||0).toLocaleString('ru-RU');
+const sizesTxt=()=>{const a=[...picked].sort((x,y)=>x-y);if(!a.length)return '';let out=[],st=a[0],pr=a[0];for(let i=1;i<=a.length;i++){if(a[i]===pr+1){pr=a[i];continue}out.push(st===pr?st:st+'–'+pr);st=pr=a[i]}return out.join(', ')};
+function drawShoe(c){c.save();c.translate(540,600);c.strokeStyle='#d8dce2';c.lineWidth=10;c.lineJoin='round';c.lineCap='round';
+ c.beginPath();c.moveTo(-330,90);c.lineTo(-330,-60);c.bezierCurveTo(-330,-100,-300,-120,-260,-120);c.lineTo(-180,-120);c.bezierCurveTo(-150,-120,-135,-95,-120,-65);c.lineTo(-80,0);c.bezierCurveTo(-40,40,40,50,150,58);c.lineTo(250,66);c.bezierCurveTo(320,72,350,95,350,115);c.stroke();
+ c.beginPath();c.moveTo(-350,115);c.lineTo(370,115);c.bezierCurveTo(374,150,355,160,330,160);c.lineTo(-320,160);c.bezierCurveTo(-345,160,-355,140,-350,115);c.closePath();c.stroke();
+ [[-120,-65,-190,-15],[-100,-30,-170,20],[-80,0,-150,50]].forEach(l=>{c.beginPath();c.moveTo(l[0],l[1]);c.lineTo(l[2],l[3]);c.stroke()});
+ c.fillStyle='#8d939b';c.font='500 34px Montserrat';c.textAlign='center';c.fillText('здесь будет ваше фото',30,240);c.restore()}
+function render(){
+ const c=$('cv').getContext('2d'),W=1080;
+ const g=c.createRadialGradient(380,260,80,540,540,900);g.addColorStop(0,'#2c2d32');g.addColorStop(.55,'#141417');g.addColorStop(1,'#050506');c.fillStyle=g;c.fillRect(0,0,W,W);
+ c.save();c.globalAlpha=.06;c.fillStyle='#fff';for(let i=-2;i<6;i++){c.beginPath();c.moveTo(i*260,0);c.lineTo(i*260+120,0);c.lineTo(i*260-300,W);c.lineTo(i*260-420,W);c.fill()}c.restore();
+ if(img){const bx=70,by=150,bw=940,bh=700;c.save();c.beginPath();c.roundRect?c.roundRect(bx,by,bw,bh,36):c.rect(bx,by,bw,bh);c.clip();const s=Math.max(bw/img.width,bh/img.height);c.drawImage(img,bx+(bw-img.width*s)/2,by+(bh-img.height*s)/2,img.width*s,img.height*s);c.restore();
+  c.strokeStyle='rgba(220,224,230,.55)';c.lineWidth=3;c.beginPath();c.roundRect?c.roundRect(bx,by,bw,bh,36):c.rect(bx,by,bw,bh);c.stroke()}else drawShoe(c);
+ const sil=c.createLinearGradient(0,40,0,120);sil.addColorStop(0,'#ffffff');sil.addColorStop(.5,'#c3c8cf');sil.addColorStop(1,'#f1f2f4');
+ c.fillStyle=sil;c.font='600 58px Cinzel';c.textAlign='left';c.fillText('LUX STEP',70,108);
+ c.fillStyle='#9aa0a8';c.font='600 26px Montserrat';c.textAlign='right';c.fillText(($('cond').value.startsWith('новые')?'НОВЫЕ':'Б/У').toUpperCase(),1010,100);
+ const name=($('model').value||$('type').value).trim();c.textAlign='left';c.fillStyle='#fff';c.font='700 50px Montserrat';
+ let nm=name;while(c.measureText(nm).width>620&&nm.length>4)nm=nm.slice(0,-2);if(nm!==name)nm+='…';c.fillText(nm,70,945);
+ c.fillStyle='#b9bec6';c.font='500 32px Montserrat';const st=sizesTxt();c.fillText(st?'Размеры: '+st:$('type').value,70,1000);
+ const p=money($('price').value)+' ₽';c.font='700 60px Montserrat';const pw=c.measureText(p).width+64;
+ const pg=c.createLinearGradient(0,900,0,1010);pg.addColorStop(0,'#f4f5f7');pg.addColorStop(1,'#aeb3ba');c.fillStyle=pg;
+ c.beginPath();c.roundRect?c.roundRect(1010-pw,905,pw,100,24):c.rect(1010-pw,905,pw,100);c.fill();c.fillStyle='#111';c.textAlign='center';c.fillText(p,1010-pw/2,977);
+ try{$('coverImg').src=$('cv').toDataURL('image/jpeg',.92);$('coverImg').hidden=false;$('cv').hidden=true}catch(e){$('coverImg').hidden=true;$('cv').hidden=false}
+ const t=[$('type').value,$('model').value.trim(),$('color').value.trim()].filter(Boolean).join(' ');
+ $('title').textContent=t;$('tcnt').textContent=t.length+'/50';$('tcnt').className='cnt'+(t.length>50?' bad':'');
+ const L=[];
+ L.push(`${$('type').value} ${$('model').value.trim()} — ${$('who').value}, ${$('cond').value}.`);
+ if($('color').value.trim())L.push(`Цвет: ${$('color').value.trim()}.`);
+ if($('mat').value.trim())L.push(`Материал: ${$('mat').value.trim()}.`);
+ if(st)L.push(`Размеры в наличии: ${st}. Подскажем, какой размер подойдёт именно вам.`);
+ if($('extra').value.trim())L.push($('extra').value.trim());
+ L.push('');
+ const o=[];if($('o1').checked)o.push('✔ Авито Доставка — безопасная сделка');if($('o2').checked)o.push('✔ Примерка перед оплатой');if($('o3').checked)o.push('✔ Поможем обменять размер');
+ o.push(`✔ ${$('city').value.trim()||'Москва'}: самовывоз или доставка`);
+ L.push(...o,'');
+ L.push(`Цена: ${money($('price').value)} ₽.`);
+ L.push('Пишите в сообщения — ответим и пришлём дополнительные фото.','','LUX STEP — обувь, которую выбирают по стилю.');
+ $('desc').textContent=L.join('\n');
+}
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',async()=>{const txt=$(b.dataset.c).textContent;
+ try{await navigator.clipboard.writeText(txt);b.textContent='Скопировано';b.classList.add('ok')}catch(e){const r=document.createRange();r.selectNodeContents($(b.dataset.c));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Выделено — скопируйте'}
+ setTimeout(()=>{b.textContent='Копировать';b.classList.remove('ok')},1800)}));
+document.fonts&&document.fonts.ready.then(render);render();
+}
+</script>
