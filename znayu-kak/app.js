@@ -3,10 +3,11 @@
 
 /* ---------- хранилище ---------- */
 const KEY = 'znayu-v1';
-const DEF = { plants: [], date: { start: null, done: {} }, sleep: { wake: '07:00', bed: '23:00', mode: 'wake', log: [], morning: {}, caf: {} }, calm: { days: {}, imst: {} } };
+const DEF = { plants: [], date: { start: null, done: {} }, sleep: { wake: '07:00', bed: '23:00', mode: 'wake', log: [], morning: {}, caf: {} }, calm: { days: {}, imst: {} }, off: { sess: [], run: null, ch: { start: null, done: {} } }, aidkit: {}, pets: [], bag: {}, body: { days: {} }, kit: [], rights: {} };
 let ST;
 try { ST = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { ST = JSON.parse(JSON.stringify(DEF)); }
-ST.sleep = Object.assign({}, DEF.sleep, ST.sleep); ST.calm = Object.assign({}, DEF.calm, ST.calm); ST.date = Object.assign({}, DEF.date, ST.date);
+Object.keys(DEF).forEach(k => { const d = JSON.parse(JSON.stringify(DEF[k])); if (ST[k] == null || typeof ST[k] !== typeof d || Array.isArray(d) !== Array.isArray(ST[k])) ST[k] = d; else if (!Array.isArray(d) && typeof d === 'object') ST[k] = Object.assign(d, ST[k]); });
+ST.off.ch = Object.assign({ start: null, done: {} }, ST.off.ch); ST.kit = ST.kit.filter(t => Date.now() - t.end < 36e5);
 function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { toast('Не удалось сохранить: память браузера заполнена'); } }
 
 /* ---------- утилиты ---------- */
@@ -47,7 +48,19 @@ const P = {
   q: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/>',
   heart: '<path d="M12 20s-7.5-4.5-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.5-7.5 10-7.5 10z" fill="currentColor"/>',
   plus: '<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-  sprout: '<path d="M12 21v-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 13c0-4-3-6-7-6 0 4 3 6 7 6zM12 11c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z" fill="currentColor"/>'
+  sprout: '<path d="M12 21v-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 13c0-4-3-6-7-6 0 4 3 6 7 6zM12 11c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z" fill="currentColor"/>',
+  flame: '<path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 0 2 1 3 2 3 0-3-1-6.5.5-9z" fill="currentColor"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/>',
+  timer: '<circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l3 2M9.5 2.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',
+  back2: '<path d="M9 5 4 10l5 5M4 10h10a5.5 5.5 0 0 1 0 11h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  phone2: '<path d="M2.5 4h2.5l2.2 10.5h11L20.5 7H6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.7" fill="currentColor"/><circle cx="17" cy="19" r="1.7" fill="currentColor"/>',
+  call: '<path d="M6.6 3h3l1.5 4.5-2 1.6a11 11 0 0 0 5.8 5.8l1.6-2 4.5 1.5v3a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z" fill="currentColor"/>',
+  bag: '<rect x="3.5" y="7" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2M3.5 12h17" fill="none" stroke="currentColor" stroke-width="2"/>',
+  doc: '<path d="M6 2.5h8l4.5 4.5v14.5H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12h6M9 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  scale: '<path d="M4 20h16l-2-11H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>',
+  snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  star: '<path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6-4.9-4.6 6.6-.8z" fill="currentColor"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
 };
 const ic = (n, vb = '0 0 24 24') => `<svg viewBox="${vb}" aria-hidden="true">${P[n]}</svg>`;
 const chev = `<svg class="chev" viewBox="0 0 8 13">${P.chev}</svg>`;
@@ -58,13 +71,13 @@ const APPS = [
   { id: 'sleep', n: 'Сон', c: 'linear-gradient(160deg,#5e5ce6,#2f2b9e)', i: 'moon' },
   { id: 'calm', n: 'Спокойствие', c: 'linear-gradient(160deg,#64d2ff,#0a84ff)', i: 'wind' },
   { id: 'plants', n: 'Растения', c: 'linear-gradient(160deg,#8bc34a,#2e7d32)', i: 'leaf' },
-  { id: 'aid', n: 'Первая помощь', c: 'linear-gradient(160deg,#ff6961,#d70015)', i: 'aid', soon: 1 },
-  { id: 'offline', n: 'Без телефона', c: 'linear-gradient(160deg,#ffcc00,#ff9500)', i: 'phone', soon: 1 },
-  { id: 'pets', n: 'Питомцы', c: 'linear-gradient(160deg,#ffb36b,#e07a1f)', i: 'paw', soon: 1 },
-  { id: 'rights', n: 'Права покупателя', c: 'linear-gradient(160deg,#5ac8fa,#007aff)', i: 'shield', soon: 1 },
-  { id: 'kitchen', n: 'Кухня', c: 'linear-gradient(160deg,#ff9f6b,#ff375f)', i: 'pot', soon: 1 },
-  { id: 'safety', n: 'ЧС', c: 'linear-gradient(160deg,#8e8e93,#3a3a3c)', i: 'alert', soon: 1 },
-  { id: 'body', n: 'Спина и глаза', c: 'linear-gradient(160deg,#30d158,#00a37a)', i: 'eye', soon: 1 }
+  { id: 'aid', n: 'Первая помощь', c: 'linear-gradient(160deg,#ff6961,#d70015)', i: 'aid' },
+  { id: 'offline', n: 'Без телефона', c: 'linear-gradient(160deg,#ffcc00,#ff9500)', i: 'phone' },
+  { id: 'pets', n: 'Питомцы', c: 'linear-gradient(160deg,#ffb36b,#e07a1f)', i: 'paw' },
+  { id: 'rights', n: 'Права покупателя', c: 'linear-gradient(160deg,#5ac8fa,#007aff)', i: 'shield' },
+  { id: 'kitchen', n: 'Кухня', c: 'linear-gradient(160deg,#ff9f6b,#ff375f)', i: 'pot' },
+  { id: 'safety', n: 'ЧС', c: 'linear-gradient(160deg,#8e8e93,#3a3a3c)', i: 'alert' },
+  { id: 'body', n: 'Спина и глаза', c: 'linear-gradient(160deg,#30d158,#00a37a)', i: 'eye' }
 ];
 
 /* ---------- навигация ---------- */
@@ -163,6 +176,8 @@ function view(route) {
     if (a === 'sleep') return b ? SLEEPV[b](c) : sleepHome();
     if (a === 'calm') return b ? CALMV[b](c) : calmHome();
     if (a === 'plants') return b ? PLANTV[b](c) : plantsHome();
+    if (R2[a]) return b ? R2[a][0][b](c) : R2[a][1]();
+    if (a === 'backup') return backupView();
   } catch (e) { console.error(e); }
   return home();
 }
@@ -183,9 +198,11 @@ function home() {
     <button class="wi" data-go="sleep"><div class="chip" style="background:${APPS[0].c}">${ic('moon')}</div><div><b>Подъём в ${ST.sleep.wake} — лечь в ${bed}</b><small>5 циклов сна, около 7,5 часа</small></div></button>
     <button class="wi" data-go="calm"><div class="chip" style="background:${APPS[1].c}">${ic('wind')}</div><div><b>${calmDone ? 'Дыхание сегодня: сделано' : '5 минут дыхания для настроения'}</b><small>${streak ? 'Серия: ' + streak + ' ' + plural(streak, 'день', 'дня', 'дней') + ' подряд' : 'Циклический вздох — по исследованию Стэнфорда'}</small></div></button>
     <button class="wi" data-go="plants"><div class="chip" style="background:${APPS[2].c}">${ic('drop')}</div><div><b>${ST.plants.length ? (due.length ? 'Полить: ' + esc(due.map(p => p.name).slice(0, 3).join(', ')) : 'Все растения политы') : 'Вырастите финик из косточки'}</b><small>${ST.plants.length ? ST.plants.length + ' ' + plural(ST.plants.length, 'растение', 'растения', 'растений') + ' в коллекции' : 'Пошаговая инструкция и дневник роста'}</small></div></button>
+    ${offWidget()}
   </div>
   <div class="grid">${APPS.map(x => `<button class="app${x.soon ? ' lock' : ''}" data-go="${x.id}"><div class="ico" style="background:${x.c}">${ic(x.i)}</div><span>${esc(x.n)}</span>${x.soon ? '<em class="soon">скоро</em>' : ''}</button>`).join('')}</div>
   ${standalone ? '' : `<div class="install"><div class="chip" style="background:var(--blue)">${ic('plus')}</div><div>${isIOS ? '<b>Установите на телефон:</b> нажмите «Поделиться» внизу Safari, затем «На экран „Домой“».' : '<b>Установите на телефон:</b> меню браузера ⋮ → «Добавить на главный экран».'}</div></div>`}
+  <div class="list mt2">${rowGo('backup', '#8e8e93', 'doc', 'Резервная копия', 'Сохранить или восстановить данные')}</div>
   <p class="foot center mt2">Советы основаны на исследованиях и не заменяют консультацию врача.<br>Данные хранятся только на этом устройстве.</p>` };
 }
 
@@ -456,11 +473,424 @@ ACT.pev = b => { const p = ST.plants[+b.dataset.i]; p.every = Math.max(1, Math.m
 ACT.pnote = b => { const p = ST.plants[+b.dataset.i], v = $('#nn').value.trim(); if (!v) return; (p.notes = p.notes || []).unshift({ d: dkey(), t: v }); save(); refresh(stack[stack.length - 1]); };
 ACT.pdel = b => { const i = +b.dataset.i, p = ST.plants[i]; sheet('Удалить растение?', `<p class="foot" style="margin:0 0 8px">«${esc(p.name)}» и его дневник будут удалены.</p>`, null, 'Удалить', () => { ST.plants.splice(i, 1); save(); goBack(); }); };
 
+/* ======================= ОБЩЕЕ ДЛЯ ЭТАПА 2 ======================= */
+const UI = { off: 'any', mood: 'any', place: 'any', os: /android/i.test(navigator.userAgent) ? 'android' : 'ios', food: 'dog', vacc: 'dog', age: 'cat', ageY: 3, rshop: 'store', claim: 'c25', kprod: 2, kunit: 4, kamt: 1, pick: null };
+const cur = () => stack[stack.length - 1];
+const re = () => refresh(cur());
+function segUI(k, opts) { return `<div class="seg">${opts.map(([v, l]) => `<button data-act="seg" data-k="${k}" data-v="${v}" class="${String(UI[k]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`; }
+ACT.seg = b => { const v = b.dataset.v; UI[b.dataset.k] = isNaN(+v) ? v : +v; re(); };
+function rowGo(route, color, icon, title, sub, rv) { return `<button class="row ic" data-go="${route}"><div class="chip" style="background:${color}">${ic(icon)}</div><div class="rt"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>${rv ? `<span class="rv">${rv}</span>` : ''}${chev}</button>`; }
+function guidePage(g, backLabel, extra) {
+  return { title: g.n, backLabel, html: `<p class="lsub">${esc(g.sub)}</p>${extra || ''}
+  <div class="steps" style="--sc:${g.c}">${g.steps.map(s => `<div class="step"><div><b>${esc(s[0])}</b><p>${esc(s[1])}</p></div></div>`).join('')}</div>
+  ${g.no && g.no.length ? `<h3 class="st">Нельзя</h3><div class="list">${g.no.map(n => `<div class="row"><span class="nox">✕</span><div class="rt"><small class="ink">${esc(n)}</small></div></div>`).join('')}</div>` : ''}` };
+}
+function checklist(items, store, act) { return `<div class="list">${items.map((t, i) => `<button class="row" data-act="${act}" data-i="${i}"><span class="check${store[i] ? ' on' : ''}">${ic('check', '0 0 14 14')}</span><div class="rt"><b>${esc(t)}</b></div></button>`).join('')}</div>`; }
+const fmtD = d => fmtDate(d) + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+let AC = null;
+function beep(n = 1, f = 880) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume && AC.resume(); for (let i = 0; i < n; i++) { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * .28; o.frequency.value = f; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .18); o.start(t); o.stop(t + .2); } } catch (e) {} }
+async function wakeLock() { try { return await navigator.wakeLock.request('screen'); } catch (e) { return null; } }
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + pad(s % 60); };
+
+/* ======================= ПЕРВАЯ ПОМОЩЬ ======================= */
+function aidHome() {
+  const kd = Object.values(ST.aidkit).filter(Boolean).length;
+  return { title: 'Первая помощь', html: `
+  <div class="sos"><a href="tel:112" class="sosb">${ic('call')}<span><b>112</b><small>Единый номер</small></span></a><a href="tel:103" class="sosb s2">${ic('call')}<span><b>103</b><small>Скорая</small></span></a></div>
+  <p class="foot" style="margin-bottom:6px">112 работает без SIM-карты и без денег на счёте.</p>
+  <h2 class="sh">Угроза жизни — действуйте сразу</h2>
+  <div class="list">${AID.guides.filter(g => g.top).map(g => rowGo('aid/g/' + g.id, g.c, g.ic, g.n, g.sub)).join('')}${rowGo('aid/cpr', '#d70015', 'timer', 'Метроном для реанимации', 'Ритм 110 нажатий в минуту со звуком')}</div>
+  <h2 class="sh">Другие ситуации</h2>
+  <div class="list">${AID.guides.filter(g => !g.top).map(g => rowGo('aid/g/' + g.id, g.c, g.ic, g.n, g.sub)).join('')}</div>
+  <h2 class="sh">Подготовиться заранее</h2>
+  <div class="list">${rowGo('aid/kit', '#ff9500', 'aid', 'Домашняя аптечка', 'Проверьте, всё ли есть', kd + '/' + AID.kit.length)}</div>
+  <p class="foot">${esc(AID.src)} Приложение не заменяет очный курс первой помощи: нажатия на грудь лучше один раз отработать на манекене.</p>` };
+}
+const AIDV = {
+  g(id) { const g = AID.guides.find(x => x.id === id); return guidePage(g, 'Первая помощь', `<div class="sos sm"><a href="tel:112" class="sosb">${ic('call')}<span><b>112</b></span></a><a href="tel:103" class="sosb s2">${ic('call')}<span><b>103</b></span></a>${g.cpr ? `<button class="sosb s3" data-go="aid/cpr">${ic('timer')}<span><b>Ритм</b></span></button>` : ''}</div>`); },
+  kit() { return { title: 'Аптечка', backLabel: 'Первая помощь', html: `<p class="lsub">Отмечайте, что уже есть дома. Раз в полгода проверяйте сроки годности.</p>${checklist(AID.kit, ST.aidkit, 'akit')}` }; },
+  cpr() {
+    let t = null, wl = null;
+    return { title: 'Метроном', backLabel: 'Назад', large: false, dark: true, html: `
+    <div class="bp" style="min-height:calc(100svh - 44px - env(safe-area-inset-top))">
+      <div class="seg dk" id="cm">${[['hands', 'Только нажатия'], ['mix', '30 : 2']].map(([v, l]) => `<button data-v="${v}" class="${v === 'hands' ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="ring"><div class="c" id="cc" style="background:#ff3b30;transform:scale(.55)"></div><div class="ph" id="cn">Готовы?</div><div class="sec" id="cs">110 в минуту</div></div>
+      <div class="bpt" id="ct">Сначала позвоните 112</div>
+      <button class="bpb" id="cgo">Начать</button>
+      <p style="width:min(86vw,420px);color:#aaa;font-size:14px;text-align:center;line-height:1.45">Центр груди, прямые руки, глубина 5–6 см. Нажимайте на каждый щелчок. Меняйтесь каждые 2 минуты.</p>
+    </div>`,
+    mount(el) {
+      let mode = 'hands', on = false, n = 0, t0 = 0;
+      const c = $('#cc', el), cn = $('#cn', el), cs = $('#cs', el), ct = $('#ct', el), go = $('#cgo', el);
+      $('#cm', el).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; mode = b.dataset.v; el.querySelectorAll('#cm button').forEach(z => z.classList.toggle('on', z === b)); n = 0; };
+      const tick = () => {
+        if (!on) return;
+        if (mode === 'mix' && n === 30) { n = 0; cn.textContent = '2 вдоха'; cs.textContent = 'по 1 секунде'; beep(2, 520); t = setTimeout(tick, 5000); return; }
+        n++; beep(1, 1000); c.style.transition = 'none'; c.style.transform = 'scale(.7)'; requestAnimationFrame(() => { c.style.transition = 'transform .4s'; c.style.transform = 'scale(.55)'; });
+        cn.textContent = mode === 'mix' ? n + ' / 30' : 'Нажимайте'; cs.textContent = '110 в минуту';
+        const el2 = (performance.now() - t0) / 1000; ct.textContent = mmss(el2) + (Math.floor(el2 / 120) > 0 && el2 % 120 < 6 ? ' · смените человека' : '');
+        t = setTimeout(tick, 545);
+      };
+      go.onclick = async () => { on = !on; if (on) { t0 = performance.now(); n = 0; go.textContent = 'Стоп'; wl = await wakeLock(); tick(); } else { clearTimeout(t); go.textContent = 'Начать'; cn.textContent = 'Остановлено'; try { wl && wl.release(); } catch (e) {} } };
+      this.unmount = () => { on = false; clearTimeout(t); try { wl && wl.release(); } catch (e) {} };
+    } };
+  }
+};
+ACT.akit = b => { const i = b.dataset.i; ST.aidkit[i] = !ST.aidkit[i]; save(); vib(10); re(); };
+
+/* ======================= БЕЗ ТЕЛЕФОНА ======================= */
+function offStats() { const k = dkey(), S = ST.off.sess; return { today: S.filter(s => s.d === k).reduce((a, s) => a + s.min, 0), total: S.reduce((a, s) => a + s.min, 0), n: S.length }; }
+function chDay() { return ST.off.ch.start ? Math.min(30, daysBetween(parseKey(ST.off.ch.start), new Date()) + 1) : 0; }
+function hm(m) { return m >= 60 ? Math.floor(m / 60) + ' ч' + (m % 60 ? ' ' + m % 60 + ' мин' : '') : m + ' мин'; }
+function offHome() {
+  const s = offStats(), d = chDay(), run = ST.off.run;
+  return { title: 'Без телефона', html: `
+  <p class="lsub">Меньше ленты — больше жизни. Только то, что проверено исследованиями.</p>
+  <button class="putb" data-go="offline/timer">${ic('phone')}<div><b>${run ? 'Телефон отложен' : 'Положи телефон'}</b><small>${run ? 'Осталось ' + Math.max(1, Math.ceil((run.end - Date.now()) / 60000)) + ' мин — откройте, чтобы проверить' : 'Таймер: отложите телефон и займитесь делом'}</small></div></button>
+  <div class="card stat3"><div><b>${hm(s.today)}</b><small>сегодня без телефона</small></div><div><b>${hm(s.total)}</b><small>всего</small></div><div><b>${s.n}</b><small>${plural(s.n, 'сессия', 'сессии', 'сессий')}</small></div></div>
+  <h2 class="sh">Программа</h2>
+  <div class="list">${rowGo('offline/ch', '#ff9500', 'cal', 'Челлендж на 30 дней', d ? 'День ' + d + ': ' + OFF.challenge[d - 1] : 'По одному маленькому шагу в день', d ? Object.keys(ST.off.ch.done).length + '/30' : '')}
+  ${rowGo('offline/ideas', '#ffcc00', 'star', 'Чем заняться вместо телефона', OFF.ideas.length + ' идей с фильтрами')}
+  ${rowGo('offline/set', '#8e8e93', 'list', 'Настройки телефона', 'Лимиты, серый экран, уведомления')}
+  ${rowGo('offline/res', '#34c759', 'book', 'Что говорят исследования', OFF.research.length + ' исследований')}</div>` };
+}
+let offDone = null;
+const OFFV = {
+  timer() {
+    const run = ST.off.run; let iv = null;
+    if (!run) {
+      const goal = UI.offGoal || 30;
+      return { title: 'Положи телефон', backLabel: 'Без телефона', large: false, html: `
+      ${offDone ? `<div class="card center okc"><div class="big" style="color:var(--green)">+${offDone} мин</div><p class="foot" style="margin:4px 0 0">Отлично! Записано в статистику.</p></div>` : ''}
+      <div class="card center mt"><p class="foot" style="margin:0">Сколько будете без телефона?</p><div class="big" style="margin:6px 0 12px">${hm(goal)}</div>
+      <div class="chips">${[15, 30, 45, 60, 90, 120].map(m => `<button data-act="ogoal" data-m="${m}" class="${m === goal ? 'on' : ''}">${hm(m)}</button>`).join('')}</div>
+      <button class="btn mt" data-act="ostart" style="background:var(--orange)">Начать</button></div>
+      <h2 class="sh">Как это работает</h2>
+      <div class="card txt">Нажмите «Начать», заблокируйте экран и положите телефон подальше — лучше в другую комнату. Таймер идёт, даже если экран выключен. Если откроете приложение раньше времени, оно напомнит, сколько осталось. Сигнала в конце нет: вернитесь, когда закончите дело.</div>
+      <h2 class="sh">Пока телефон лежит</h2><div class="list">${OFF.ideas.filter(x => x[1] <= goal).sort(() => Math.random() - .5).slice(0, 3).map(x => `<div class="row"><div class="rt"><b>${esc(x[0])}</b></div></div>`).join('')}</div>` , mount() { offDone = null; } };
+    }
+    return { title: 'Положи телефон', backLabel: 'Без телефона', large: false, html: `
+    <div class="card center"><p class="foot" style="margin:0">Осталось</p><div class="big" id="orem" style="font-size:56px">${mmss((run.end - Date.now()) / 1000)}</div>
+    <div class="prog"><i id="opr" style="background:var(--orange);width:0"></i></div>
+    <p class="foot" style="margin:12px 0 0">${run.peeks ? 'Подглядываний: ' + run.peeks + '. ' : ''}Заблокируйте экран и отложите телефон.</p></div>
+    <button class="btn red mt2" data-act="ogive">Сдаться</button>`,
+    mount(el) {
+      const upd = () => { const r = ST.off.run; if (!r) return; const left = (r.end - Date.now()) / 1000; if (left <= 0) { finishOff(); return; } $('#orem', el).textContent = mmss(left); $('#opr', el).style.width = (100 - left / (r.goal * 60) * 100) + '%'; };
+      upd(); iv = setInterval(upd, 1000);
+      this.unmount = () => clearInterval(iv);
+    } };
+  },
+  ch() {
+    const d = chDay(), done = ST.off.ch.done;
+    if (!d) return { title: 'Челлендж 30 дней', backLabel: 'Без телефона', html: `<div class="card center"><div class="big" style="color:var(--orange)">30 дней</div><p class="foot" style="margin:6px 0 14px">Каждый день — одно маленькое задание. Без запретов «навсегда»: просто учимся пользоваться телефоном осознанно.</p><button class="btn" data-act="chstart" style="background:var(--orange)">Начать сегодня</button></div><h2 class="sh">Что будет</h2><div class="list">${OFF.challenge.slice(0, 5).map((t, i) => `<div class="row"><span class="dn">${i + 1}</span><div class="rt"><b>${esc(t)}</b></div></div>`).join('')}<div class="row"><div class="rt"><small>…и ещё 25 заданий</small></div></div></div>` };
+    const n = Object.keys(done).length;
+    return { title: 'Челлендж 30 дней', backLabel: 'Без телефона', html: `
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:17px">День ${d} из 30</b><span class="foot" style="margin:0">выполнено ${n}</span></div><div class="prog"><i style="width:${n / 30 * 100}%;background:var(--orange)"></i></div>
+    <p class="mt" style="font-size:17px;font-weight:600">${esc(OFF.challenge[d - 1])}</p>
+    <button class="btn mt" data-act="chtick" data-i="${d - 1}" style="background:${done[d - 1] ? 'var(--green)' : 'var(--orange)'}">${done[d - 1] ? 'Сделано ✓' : 'Отметить выполненным'}</button></div>
+    <h2 class="sh">Все дни</h2>
+    <div class="list">${OFF.challenge.map((t, i) => `<button class="row${i >= d ? ' dim2' : ''}" ${i < d ? `data-act="chtick" data-i="${i}"` : ''}><span class="check${done[i] ? ' on' : ''}">${ic('check', '0 0 14 14')}</span><div class="rt"><b>${i + 1}. ${esc(t)}</b></div></button>`).join('')}</div>
+    <button class="btn red mt2" data-act="chreset">Начать заново</button>` };
+  },
+  ideas() {
+    const L = OFF.ideas.filter(x => (UI.off === 'any' || x[1] <= UI.off) && (UI.mood === 'any' || x[2] === UI.mood) && (UI.place === 'any' || x[3] === UI.place));
+    const pick = UI.pick != null ? OFF.ideas[UI.pick] : null;
+    return { title: 'Чем заняться', backLabel: 'Без телефона', html: `
+    <button class="btn" data-act="surprise" style="background:linear-gradient(135deg,#ffcc00,#ff9500)">${ic('star').replace('<svg', '<svg style="width:20px;height:20px"')} Удиви меня</button>
+    ${pick ? `<div class="card idea mt"><b>${esc(pick[0])}</b><small>${pick[1] >= 60 ? 'час и больше' : 'до ' + pick[1] + ' мин'} · ${pick[2] === 'a' ? 'активно' : 'спокойно'} · ${pick[3] === 'h' ? 'дома' : 'на улице'}</small></div>` : ''}
+    <h2 class="sh">Сколько есть времени</h2>${segUI('off', [['any', 'Любое'], [5, '5 мин'], [15, '15'], [30, '30'], [60, 'Час+']])}
+    <h2 class="sh">Настроение и место</h2>${segUI('mood', [['any', 'Любое'], ['a', 'Активно'], ['c', 'Спокойно']])}${segUI('place', [['any', 'Везде'], ['h', 'Дома'], ['o', 'На улице']])}
+    <h2 class="sh">${L.length} ${plural(L.length, 'идея', 'идеи', 'идей')}</h2>
+    <div class="list">${L.map(x => `<div class="row"><div class="rt"><b>${esc(x[0])}</b><small>${x[1] >= 60 ? 'час+' : 'до ' + x[1] + ' мин'} · ${x[3] === 'h' ? 'дома' : 'на улице'}</small></div></div>`).join('')}</div>` , mount() { UI.pick = null; } };
+  },
+  set() {
+    const L = OFF.settings[UI.os];
+    return { title: 'Настройки телефона', backLabel: 'Без телефона', html: `${segUI('os', [['ios', 'iPhone'], ['android', 'Android']])}
+    ${L.map(x => `<h3 class="st" style="font-size:19px">${esc(x.t)}</h3><div class="steps" style="--sc:#8e8e93">${x.s.map(s => `<div class="step"><div><p class="ink">${esc(s)}</p></div></div>`).join('')}</div>`).join('')}
+    <h3 class="st">Простые трюки</h3><div class="list">${OFF.settings.any.map(s => `<div class="row"><div class="rt"><small class="ink">${esc(s)}</small></div></div>`).join('')}</div>` };
+  },
+  res() {
+    return { title: 'Исследования', backLabel: 'Без телефона', html: `<p class="lsub">Нажмите, чтобы прочитать подробнее.</p>${OFF.research.map((t, i) => { const l = LV[t.lvl]; return `<div class="tip"><button data-act="tip"><span class="tt">${esc(t.t)}</span><span class="lv ${l[0]}">${l[1]}</span><svg class="arr chev" viewBox="0 0 8 13">${P.chev}</svg></button><div class="tb">${esc(t.d)}<div class="why"><b>Что сделать: </b>${esc(t.tip)}<i>Источник: ${esc(t.src)}</i></div></div></div>`; }).join('')}` };
+  }
+};
+function finishOff() { const r = ST.off.run; if (!r) return; ST.off.sess.push({ d: dkey(), min: r.goal }); ST.off.sess = ST.off.sess.slice(-500); ST.off.run = null; offDone = r.goal; save(); vib([40, 60, 40]); beep(3, 880); if (cur().route === 'offline/timer') re(); }
+ACT.ogoal = b => { UI.offGoal = +b.dataset.m; re(); };
+ACT.ostart = () => { const g = UI.offGoal || 30; ST.off.run = { start: Date.now(), end: Date.now() + g * 60000, goal: g, peeks: 0 }; save(); toast('Таймер пошёл. Заблокируйте экран'); re(); };
+ACT.ogive = () => sheet('Сдаться?', '<p class="foot" style="margin:0 0 8px">Сессия не будет засчитана. Ничего страшного — попробуйте таймер покороче.</p>', null, 'Сдаться', () => { ST.off.run = null; save(); re(); });
+ACT.chstart = () => { ST.off.ch = { start: dkey(), done: {} }; save(); re(); };
+ACT.chtick = b => { const i = b.dataset.i, D = ST.off.ch.done; if (D[i]) delete D[i]; else { D[i] = dkey(); vib(15); if (Object.keys(D).length === 30) toast('Челлендж пройден! Вы молодец'); } save(); re(); };
+ACT.chreset = () => sheet('Начать заново?', '<p class="foot" style="margin:0 0 8px">Прогресс челленджа будет сброшен.</p>', null, 'Сбросить', () => { ST.off.ch = { start: null, done: {} }; save(); re(); });
+ACT.surprise = () => { const L = OFF.ideas.map((x, i) => i).filter(i => { const x = OFF.ideas[i]; return (UI.off === 'any' || x[1] <= UI.off) && (UI.mood === 'any' || x[2] === UI.mood) && (UI.place === 'any' || x[3] === UI.place) && i !== UI.pick; }); if (!L.length) { toast('Нет идей с такими фильтрами'); return; } UI.pick = L[Math.floor(Math.random() * L.length)]; vib(10); const p = cur(); refresh(p); $('.scroll', p.el).scrollTo({ top: 0, behavior: 'smooth' }); };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  const r = ST.off.run; if (!r) return;
+  if (Date.now() >= r.end) { finishOff(); if (cur().route !== 'offline/timer') toast('Таймер «Положи телефон» выполнен: +' + offDone + ' мин'); }
+  else if (Date.now() - r.start > 5000) { r.peeks = (r.peeks || 0) + 1; save(); toast('Ещё ' + Math.ceil((r.end - Date.now()) / 60000) + ' мин. Положите телефон обратно'); if (cur().route === 'offline/timer') re(); }
+});
+
+/* ======================= ПИТОМЦЫ ======================= */
+function petNext(p) {
+  const out = [];
+  PETS.events.forEach(([id, n, every]) => { if (!every) return; const last = (p.log || []).filter(e => e.t === id).map(e => e.d).sort().pop(); if (!last) return; const next = addDays(parseKey(last), every); out.push({ id, n, next, left: daysBetween(new Date(), next) }); });
+  return out.sort((a, b) => a.left - b.left);
+}
+function petAge(p) { if (!p.born) return ''; const m = Math.max(0, Math.floor((new Date() - parseKey(p.born)) / (30.44 * 864e5))); return m < 12 ? m + ' мес.' : Math.floor(m / 12) + ' ' + plural(Math.floor(m / 12), 'год', 'года', 'лет'); }
+function petsHome() {
+  return { title: 'Питомцы', right: '<button class="nbtn" data-act="petadd">Добавить</button>', html: `
+  ${ST.pets.length ? ST.pets.map((p, i) => { const nx = petNext(p)[0]; return `<button class="pl" data-go="pets/p/${i}"><div class="ph" style="background:#fff3e0;color:#e07a1f">${ic('paw')}</div><div class="pt"><b>${esc(p.name)}</b><small>${PETS.types[p.type]}${p.born ? ' · ' + petAge(p) : ''}</small>${nx ? `<div style="margin-top:4px"><span class="due ${nx.left < 0 ? 'late' : nx.left <= 7 ? 'now' : 'ok'}">${esc(nx.n)}: ${nx.left < 0 ? 'просрочено' : nx.left === 0 ? 'сегодня' : 'через ' + nx.left + ' дн.'}</span></div>` : ''}</div>${chev}</button>`; }).join('')
+    : `<div class="card center"><p style="font-weight:600">Добавьте питомца</p><p class="foot" style="margin:6px 0 14px">Отмечайте прививки и обработки — приложение подскажет, когда следующая.</p><button class="btn" data-act="petadd" style="background:#e07a1f">Добавить питомца</button></div>`}
+  <h2 class="sh">Справочник</h2>
+  <div class="list">${rowGo('pets/food', '#ff3b30', 'alert', 'Опасная еда', 'Что нельзя кошкам и собакам')}
+  ${rowGo('pets/vacc', '#007aff', 'cal', 'Прививки и обработки', 'График для котят и щенков')}
+  ${rowGo('pets/urgent', '#d70015', 'aid', 'Срочно к ветеринару', 'Симптомы, с которыми нельзя ждать')}
+  ${rowGo('pets/plants', '#43a047', 'leaf', 'Ядовитые комнатные растения', 'Что убрать подальше')}
+  ${rowGo('pets/age', '#af52de', 'heart', 'Возраст в «человеческих» годах', 'И почему «умножить на 7» — миф')}</div>` };
+}
+const PETSV = {
+  p(i) {
+    const p = ST.pets[+i]; if (!p) return petsHome(); const nx = petNext(p);
+    return { title: p.name, backLabel: 'Питомцы', html: `
+    <div class="card" style="display:flex;gap:14px;align-items:center"><div class="ph" style="width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:#fff3e0;color:#e07a1f">${ic('paw').replace('<svg', '<svg style="width:34px;height:34px"')}</div><div><b style="font-size:20px">${esc(p.name)}</b><div class="foot" style="margin:2px 0 0">${PETS.types[p.type]}${p.born ? ' · ' + petAge(p) + ' · родился ' + fmtD(parseKey(p.born)) : ''}</div></div></div>
+    ${nx.length ? `<h2 class="sh">Следующие</h2><div class="list">${nx.map(x => `<div class="row"><div class="rt"><b>${esc(x.n)}</b><small>${fmtD(x.next)}</small></div><span class="due ${x.left < 0 ? 'late' : x.left <= 7 ? 'now' : 'ok'}">${x.left < 0 ? 'просрочено на ' + -x.left + ' дн.' : x.left === 0 ? 'сегодня' : 'через ' + x.left + ' дн.'}</span></div>`).join('')}</div>` : ''}
+    <h2 class="sh">Отметить сегодня</h2>
+    <div class="chips">${PETS.events.map(([id, n]) => `<button data-act="petev" data-i="${i}" data-t="${id}">${esc(n)}</button>`).join('')}</div>
+    <h2 class="sh">История</h2>
+    <div class="list">${(p.log || []).length ? p.log.slice().reverse().map((e, j) => `<div class="row"><div class="rt"><b>${esc((PETS.events.find(x => x[0] === e.t) || [, ''])[1])}</b><small>${fmtD(parseKey(e.d))}</small></div><button class="nbtn" style="color:var(--red)" data-act="petevdel" data-i="${i}" data-j="${p.log.length - 1 - j}">Удалить</button></div>`).join('') : '<div class="row"><div class="rt"><small>Пока пусто. Отметьте прививку или обработку выше.</small></div></div>'}</div>
+    <p class="foot">Интервалы: прививки и бешенство — раз в год, от глистов — раз в 3 месяца, от блох и клещей — раз в месяц. Точный график — по назначению ветеринара.</p>
+    <button class="btn red mt2" data-act="petdel" data-i="${i}">Удалить питомца</button>` };
+  },
+  food() {
+    const k = UI.food, L = PETS.food.both.concat(PETS.food[k]);
+    return { title: 'Опасная еда', backLabel: 'Питомцы', html: `${segUI('food', [['dog', 'Собака'], ['cat', 'Кошка']])}
+    <div class="warn">${esc(PETS.food.note)}</div>
+    ${L.map(f => `<div class="myth no"><b>${esc(f[0])}</b><p>${esc(f[1])}</p></div>`).join('')}` };
+  },
+  vacc() {
+    const k = UI.vacc;
+    return { title: 'Прививки', backLabel: 'Питомцы', html: `${segUI('vacc', [['dog', 'Щенок'], ['cat', 'Котёнок']])}
+    <div class="steps" style="--sc:#007aff">${PETS.vacc[k].map(s => `<div class="step"><div><b>${esc(s[0])}</b><p>${esc(s[1])}</p></div></div>`).join('')}</div>
+    <p class="foot">${esc(PETS.vacc.note)}</p>` };
+  },
+  urgent() { return { title: 'Срочно к врачу', backLabel: 'Питомцы', html: `<p class="lsub">С этими симптомами не ждите до утра — ищите круглосуточную ветклинику.</p><div class="list">${PETS.urgent.map(u => `<div class="row"><span class="nox">!</span><div class="rt"><small class="ink">${esc(u)}</small></div></div>`).join('')}</div>` }; },
+  plants() { return { title: 'Ядовитые растения', backLabel: 'Питомцы', html: `<div class="myth no"><b>Лилии</b><p>Смертельно опасны для кошек — даже пыльца и вода из вазы. Не держите их дома, если есть кошка.</p></div><div class="list">${PLANTS.list.filter(p => p.pet).map(p => `<button class="row" data-go="plants/info/${p.id}"><div class="rt"><b>${esc(p.n)}</b><small>${esc(p.pet)}</small></div>${chev}</button>`).join('')}</div>` }; },
+  age() {
+    const y = UI.ageY, cat = UI.age === 'cat';
+    const h = cat ? (y <= 1 ? 15 * y : y <= 2 ? 15 + 9 * (y - 1) : 24 + 4 * (y - 2)) : (y < 1 ? 0 : Math.round(16 * Math.log(y) + 31));
+    return { title: 'Возраст питомца', backLabel: 'Питомцы', html: `${segUI('age', [['cat', 'Кошка'], ['dog', 'Собака']])}
+    <div class="card center"><div class="step-in" style="justify-content:center"><button data-act="agey" data-d="-1">−</button><b style="min-width:90px;font-size:20px">${y} ${plural(y, 'год', 'года', 'лет')}</b><button data-act="agey" data-d="1">+</button></div>
+    <p class="foot" style="margin:16px 0 0">по человеческим меркам примерно</p><div class="big" style="color:#af52de">${Math.round(h)} ${plural(Math.round(h), 'год', 'года', 'лет')}</div></div>
+    <div class="card mt txt">${cat ? 'Расчёт по таблице International Cat Care: первый год кошки ≈ 15 человеческих лет, второй ≈ +9, дальше ≈ +4 за каждый год.' : 'Расчёт по формуле из исследования «эпигенетических часов» собак (Wang и др., Cell Systems, 2020): 16 × ln(возраст) + 31. Формула получена на лабрадорах — для очень мелких и очень крупных пород это лишь ориентир.'}<br><br><b>«Умножить на 7» — миф:</b> в первый год животные взрослеют очень быстро, а потом медленнее.</div>` };
+  }
+};
+ACT.agey = b => { UI.ageY = Math.max(1, Math.min(25, UI.ageY + +b.dataset.d)); re(); };
+ACT.petadd = () => {
+  let type = 'cat';
+  sheet('Новый питомец', `<input class="field" id="pn" placeholder="Кличка" maxlength="30"><div class="seg mt" id="pt">${Object.entries(PETS.types).map(([k, v]) => `<button data-v="${k}" class="${k === 'cat' ? 'on' : ''}">${v}</button>`).join('')}</div><div class="list"><div class="row"><div class="rt"><b>Дата рождения</b><small>Можно примерно</small></div><input type="date" class="tin" id="pb"></div></div>`,
+    s => { $('#pt', s).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; type = b.dataset.v; s.querySelectorAll('#pt button').forEach(z => z.classList.toggle('on', z === b)); }; },
+    'Добавить', s => { const name = $('#pn', s).value.trim(); if (!name) { toast('Введите кличку'); return false; } ST.pets.push({ name, type, born: $('#pb', s).value || null, log: [] }); save(); toast('Добавлено: ' + name); re(); });
+};
+ACT.petev = b => { const p = ST.pets[+b.dataset.i]; (p.log = p.log || []).push({ t: b.dataset.t, d: dkey() }); p.log.sort((a, c) => a.d < c.d ? -1 : 1); save(); vib(10); toast('Отмечено: ' + PETS.events.find(x => x[0] === b.dataset.t)[1]); re(); };
+ACT.petevdel = b => { ST.pets[+b.dataset.i].log.splice(+b.dataset.j, 1); save(); re(); };
+ACT.petdel = b => { const i = +b.dataset.i; sheet('Удалить питомца?', `<p class="foot" style="margin:0 0 8px">«${esc(ST.pets[i].name)}» и вся история будут удалены.</p>`, null, 'Удалить', () => { ST.pets.splice(i, 1); save(); goBack(); }); };
+
+/* ======================= ПРАВА ПОКУПАТЕЛЯ ======================= */
+function rightsHome() {
+  const store = UI.rshop === 'store', d0 = UI.rdate ? parseKey(UI.rdate) : new Date();
+  const lim = (n, label, note) => { const d = addDays(d0, n), left = daysBetween(new Date(), d); return `<div class="row"><div class="rt"><b>${label}</b><small>${note}</small></div><span class="due ${left < 0 ? 'late' : left <= 2 ? 'now' : 'ok'}">${left < 0 ? 'срок прошёл' : 'до ' + fmtD(d)}</span></div>`; };
+  return { title: 'Права покупателя', html: `
+  <p class="lsub">По закону «О защите прав потребителей». Узнайте свои сроки и составьте претензию за минуту.</p>
+  <h2 class="sh">Калькулятор сроков</h2>
+  ${segUI('rshop', [['store', 'В магазине'], ['online', 'В интернете']])}
+  <div class="list"><div class="row"><div class="rt"><b>${store ? 'Дата покупки' : 'Дата получения'}</b></div><input type="date" class="tin" id="rdate" value="${dkey(d0)}"></div>
+  ${store ? lim(14, 'Вернуть или обменять без брака', '14 дней, не считая дня покупки') : lim(7, 'Вернуть без объяснения причин', '7 дней после получения')}
+  ${!store ? lim(90, 'Если не дали информацию о возврате', '3 месяца после получения') : ''}
+  ${lim(15, 'Техника с браком: деньги или замена', '15 дней для технически сложных товаров')}
+  ${lim(730, 'Брак, если гарантии нет', '2 года')}</div>
+  <h2 class="sh">Ситуации</h2>
+  <div class="list">${RIGHTS.topics.map(t => rowGo('rights/t/' + t.id, t.c, t.ic, t.n, t.sub)).join('')}</div>
+  <h2 class="sh">Инструменты</h2>
+  <div class="list">${rowGo('rights/claim', '#34c759', 'doc', 'Составить претензию', 'Заполните поля — текст готов')}</div>
+  <p class="foot">Это справка, а не юридическая консультация. Сложный случай — бесплатно проконсультируйтесь в Роспотребнадзоре или центре защиты прав потребителей вашего региона.</p>`,
+  mount(el) { $('#rdate', el).addEventListener('change', e => { if (e.target.value) { UI.rdate = e.target.value; re(); } }); } };
+}
+const RIGHTSV = {
+  t(id) {
+    const t = RIGHTS.topics.find(x => x.id === id);
+    return { title: t.n, backLabel: 'Права', html: `<p class="lsub">${esc(t.sub)}</p>${t.myths ? t.myths.map(m => `<div class="myth say"><b>${esc(m[0])}</b><p>${esc(m[1])}</p></div>`).join('') : t.body.map(b => `<div class="card art"><b>${esc(b[0])}</b><p>${esc(b[1])}</p></div>`).join('')}
+    ${id !== 'where' ? `<button class="btn mt" data-go="rights/claim">Составить претензию</button>` : ''}` };
+  },
+  claim() {
+    const R = ST.rights, c = RIGHTS.claims.find(x => x.id === UI.claim);
+    const f = (id, label, ph, v, type) => `<div class="fl"><label for="${id}">${label}</label><input class="field" id="${id}" ${type ? `type="${type}"` : ''} placeholder="${ph}" value="${esc(v || '')}"></div>`;
+    return { title: 'Претензия', backLabel: 'Права', html: `
+    <h2 class="sh" style="margin-top:0">Что требуете</h2>
+    <div class="list">${RIGHTS.claims.map(x => `<button class="row" data-act="seg" data-k="claim" data-v="${x.id}"><span class="radio${x.id === UI.claim ? ' on' : ''}"></span><div class="rt"><b>${esc(x.n)}</b><small>${x.law} ЗоЗПП</small></div></button>`).join('')}</div>
+    <h2 class="sh">Данные</h2>
+    <div class="card fls">${f('cseller', 'Кому (продавец, ИП или ООО)', 'ООО «Магазин»', R.seller)}${f('cname', 'Ваши ФИО', 'Иванов Иван Иванович', R.name)}${f('ccont', 'Телефон или адрес для ответа', '+7 900 000-00-00', R.cont)}${f('citem', UI.claim === 'c32' ? 'Услуга / договор' : 'Товар', UI.claim === 'c32' ? 'Абонемент в фитнес-клуб' : 'Кроссовки, модель, артикул', R.item)}
+    <div class="row2">${f('cdate', 'Дата покупки', '', R.date || dkey(), 'date')}${f('cprice', 'Цена, ₽', '4450', R.price, 'number')}</div>
+    ${UI.claim === 'c32' ? '' : f('creason', UI.claim === 'c18' ? 'В чём недостаток' : UI.claim === 'c25' ? 'Почему не подошёл (необязательно)' : 'Комментарий (необязательно)', UI.claim === 'c18' ? 'отклеилась подошва через 2 недели носки' : 'размеру', R.reason)}</div>
+    <h2 class="sh">Готовый текст</h2>
+    <div class="card"><pre class="claim" id="ctext"></pre></div>
+    <div class="row2 mt"><button class="btn" data-act="ccopy">Копировать</button><button class="btn tint" data-act="cshare">Поделиться</button></div>
+    <p class="foot">Распечатайте в 2 экземплярах и отдайте продавцу: на вашем пусть поставит дату получения и подпись. Отказываются — отправьте заказным письмом с описью вложения.</p>`,
+    mount(el) {
+      const build = () => {
+        const g = id => { const x = $('#' + id, el); return x ? x.value.trim() : ''; };
+        Object.assign(ST.rights, { seller: g('cseller'), name: g('cname'), cont: g('ccont'), item: g('citem'), date: g('cdate'), price: g('cprice'), reason: g('creason') }); save();
+        const d = { item: g('citem') || '__________', price: g('cprice') || '_____', reason: g('creason') };
+        const dt = g('cdate') ? fmtDate(parseKey(g('cdate'))) + ' ' + parseKey(g('cdate')).getFullYear() + ' г.' : '__.__.____';
+        $('#ctext', el).textContent = `Кому: ${g('cseller') || '____________________'}\nОт: ${g('cname') || '____________________'}\nКонтакты: ${g('ccont') || '____________________'}\n\nПРЕТЕНЗИЯ\n\n${dt} ${UI.claim === 'c32' ? 'мной оплачена услуга' : 'мной приобретён товар'} «${d.item}» стоимостью ${d.price} руб.\n\n${c.text(d)}\n\nОтвет прошу направить по контактам, указанным выше.\n\nПриложение: копия чека или иного документа об оплате.\n\nДата: ____________     Подпись: ____________`;
+      };
+      el.querySelectorAll('.field').forEach(x => x.addEventListener('input', build)); build();
+    } };
+  }
+};
+ACT.ccopy = () => { const t = $('#ctext').textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Текст скопирован'), () => { const r = document.createRange(); r.selectNodeContents($('#ctext')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Выделено — нажмите «Скопировать»'); }); };
+ACT.cshare = () => { const t = $('#ctext').textContent; if (navigator.share) navigator.share({ title: 'Претензия', text: t }).catch(() => {}); else ACT.ccopy(); };
+
+/* ======================= КУХНЯ ======================= */
+function kitHome() {
+  const T = ST.kit;
+  return { title: 'Кухня', html: `
+  <h2 class="sh" style="margin-top:0">Таймеры</h2>
+  <div id="ktl">${kitTimers()}</div>
+  <div class="chips">${KITCHEN.timers.map(([n, m], i) => `<button data-act="kstart" data-i="${i}">${esc(n)} · ${m} мин</button>`).join('')}<button data-act="kcustom" class="add">${ic('plus').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px"')} Свой</button></div>
+  <p class="foot">Время — после закипания воды. Сигнал звучит, пока приложение открыто: не блокируйте экран или поставьте ещё будильник.</p>
+  <h2 class="sh">Шпаргалки</h2>
+  <div class="list">${rowGo('kitchen/cook', '#ff9500', 'timer', 'Сколько варить', 'Крупы, яйца, овощи, мясо')}
+  ${rowGo('kitchen/measure', '#5856d6', 'scale', 'Граммы в ложках и стаканах', 'Конвертер для 18 продуктов')}
+  ${rowGo('kitchen/subs', '#34c759', 'q', 'Чем заменить', 'Если чего-то нет под рукой')}
+  ${rowGo('kitchen/store', '#30b0c7', 'snow', 'Хранение и безопасность', 'Сроки в холодильнике, температуры')}</div>`,
+  mount(el) { const iv = setInterval(() => { const x = $('#ktl', el); if (x) x.innerHTML = kitTimers(); }, 1000); this.unmount = () => clearInterval(iv); } };
+}
+function kitTimers() {
+  if (!ST.kit.length) return '';
+  return `<div class="list" style="margin-bottom:10px">${ST.kit.map((t, i) => { const left = (t.end - Date.now()) / 1000; return `<div class="row${left <= 0 ? ' ring2' : ''}"><div class="rt"><b>${esc(t.n)}</b><small>${t.min} мин</small></div><span class="ktime">${left > 0 ? mmss(left) : 'Готово!'}</span><button class="nbtn" data-act="kstop" data-i="${i}">${left > 0 ? 'Отмена' : 'OK'}</button></div>`; }).join('')}</div>`;
+}
+function startKit(n, min) { ST.kit.push({ n, min, end: Date.now() + min * 60000 }); save(); beep(1, 660); toast('Таймер: ' + n + ' — ' + min + ' мин'); re(); }
+ACT.kstart = b => { const [n, m] = KITCHEN.timers[+b.dataset.i]; startKit(n, m); };
+ACT.kstop = b => { ST.kit.splice(+b.dataset.i, 1); save(); re(); };
+ACT.kcustom = () => { let m = 10; sheet('Свой таймер', `<input class="field" id="kn" placeholder="Название (необязательно)" maxlength="30"><div class="card mt center"><div class="step-in" style="justify-content:center"><button id="km">−</button><b id="kv" style="min-width:100px;font-size:22px">10 мин</b><button id="kp">+</button></div></div>`, s => { const u = d => { m = Math.max(1, Math.min(240, m + d)); $('#kv', s).textContent = m + ' мин'; }; $('#km', s).onclick = () => u(m > 10 ? -5 : -1); $('#kp', s).onclick = () => u(m >= 10 ? 5 : 1); }, 'Старт', s => { startKit($('#kn', s).value.trim() || 'Таймер', m); }); };
+setInterval(() => { let hit = false; ST.kit.forEach(t => { if (!t.rang && Date.now() >= t.end) { t.rang = 1; hit = true; toast('Готово: ' + t.n); } }); if (hit) { save(); vib([200, 100, 200, 100, 200]); beep(4, 988); } }, 1000);
+const KITV = {
+  cook() { return { title: 'Сколько варить', backLabel: 'Кухня', html: KITCHEN.cook.map(([g, L]) => `<h2 class="sh">${esc(g)}</h2><div class="list">${L.map(r => `<div class="row"><div class="rt"><b>${esc(r[0])}</b>${r[1] ? `<small>крупа : вода — ${r[1]}</small>` : ''}</div><span class="rv">${r[2]}</span></div>`).join('')}</div>`).join('') + '<p class="foot">Время ориентировочное: зависит от сорта, размера и плиты. Проверяйте на вкус.</p>' }; },
+  measure() {
+    const D = KITCHEN.dens, U = KITCHEN.units, p = D[UI.kprod], u = U[UI.kunit];
+    const g = v => { const x = v * p[1]; return x < 10 ? x.toFixed(1).replace('.', ',') : Math.round(x); };
+    return { title: 'Меры и вес', backLabel: 'Кухня', html: `
+    <div class="card"><div class="fl"><label>Продукт</label><select class="field" id="kp2">${D.map((d, i) => `<option value="${i}" ${i === UI.kprod ? 'selected' : ''}>${esc(d[0])}</option>`).join('')}</select></div>
+    <div class="row2 mt"><div class="fl"><label>Сколько</label><input class="field" id="ka" type="number" inputmode="decimal" min="0" step="0.5" value="${UI.kamt}"></div><div class="fl"><label>Чего</label><select class="field" id="ku">${U.map((x, i) => `<option value="${i}" ${i === UI.kunit ? 'selected' : ''}>${esc(x[0])}</option>`).join('')}</select></div></div>
+    <div class="center mt2"><div class="big" style="color:#ff375f">≈ ${g(UI.kamt * u[1])} г</div></div></div>
+    <h2 class="sh">${esc(p[0])}: все меры</h2>
+    <div class="list">${U.slice(0, 5).map(x => `<div class="row"><div class="rt"><b>${esc(x[0])}</b><small>${x[1]} мл</small></div><span class="rv">${g(x[1])} г</span></div>`).join('')}</div>
+    <p class="foot">Ложки — ровные, без горки (с горкой обычно в 1,5–2 раза больше). Мука взята насыпанная ложкой, без утрамбовки. Вес примерный: зависит от помола и влажности. Точнее — кухонные весы.</p>`,
+    mount(el) { const u = () => { UI.kprod = +$('#kp2', el).value; UI.kunit = +$('#ku', el).value; UI.kamt = Math.max(0, parseFloat(String($('#ka', el).value).replace(',', '.')) || 0); }; $('#kp2', el).onchange = () => { u(); re(); }; $('#ku', el).onchange = () => { u(); re(); }; $('#ka', el).onchange = () => { u(); re(); }; } };
+  },
+  subs() { return { title: 'Чем заменить', backLabel: 'Кухня', html: KITCHEN.subs.map(s => `<div class="card art"><b>${esc(s[0])}</b><p>${esc(s[1])}</p></div>`).join('') }; },
+  store() {
+    return { title: 'Хранение', backLabel: 'Кухня', html: `<h2 class="sh" style="margin-top:0">В холодильнике до +4 °C</h2><div class="list">${KITCHEN.store.map(s => `<div class="row"><div class="rt"><b>${esc(s[0])}</b></div><span class="rv">${esc(s[1])}</span></div>`).join('')}</div>
+    <h2 class="sh">Главные правила</h2>${KITCHEN.rules.map(s => `<div class="card art"><b>${esc(s[0])}</b><p>${esc(s[1])}</p></div>`).join('')}
+    <h2 class="sh">Готово, если внутри не меньше</h2><div class="list">${KITCHEN.temps.map(s => `<div class="row"><div class="rt"><b>${esc(s[0])}</b></div><span class="rv">${esc(s[1])}</span></div>`).join('')}</div>
+    <p class="foot">${esc(KITCHEN.src)}</p>` };
+  }
+};
+
+/* ======================= ЧС ======================= */
+function safeHome() {
+  const bd = Object.values(ST.bag).filter(Boolean).length;
+  return { title: 'ЧС и безопасность', html: `
+  <div class="callg">${SAFE.calls.map(c => `<a href="tel:${c[0]}" class="callb${c[0] === '112' ? ' wide' : ''}" style="--cc:${c[3]}"><b>${c[0]}</b><span>${c[1]}</span>${c[2] ? `<small>${c[2]}</small>` : ''}</a>`).join('')}</div>
+  <h2 class="sh">Что делать, если</h2>
+  <div class="list">${SAFE.guides.map(g => rowGo('safety/g/' + g.id, g.c, g.ic, g.n, g.sub)).join('')}</div>
+  <h2 class="sh">Подготовиться</h2>
+  <div class="list">${rowGo('safety/bag', '#ff9500', 'bag', 'Тревожный чемоданчик', 'Чек-лист: что собрать заранее', bd + '/' + SAFE.bag.length)}
+  ${rowGo('safety/scam', '#ff2d55', 'call', 'Телефонные мошенники', '7 правил, которые спасут деньги')}</div>
+  <p class="foot">По рекомендациям МЧС России и служб экстренного реагирования. При реальной угрозе слушайте указания спасателей и сообщения по радио и ТВ.</p>` };
+}
+const SAFEV = {
+  g(id) { return guidePage(SAFE.guides.find(x => x.id === id), 'ЧС', `<div class="sos sm"><a href="tel:112" class="sosb">${ic('call')}<span><b>112</b></span></a></div>`); },
+  bag() { return { title: 'Тревожный чемоданчик', backLabel: 'ЧС', html: `<p class="lsub">Соберите в рюкзак и храните у выхода. Раз в полгода меняйте воду и еду, проверяйте батарейки.</p>${checklist(SAFE.bag, ST.bag, 'sbag')}` }; },
+  scam() { return { title: 'Мошенники', backLabel: 'ЧС', html: `<div class="warn">Главное правило: кладите трубку и перезванивайте сами по официальному номеру.</div><div class="mt">${SAFE.scam.map(s => `<div class="card art"><b>${esc(s[0])}</b><p>${esc(s[1])}</p></div>`).join('')}</div>` }; }
+};
+ACT.sbag = b => { const i = b.dataset.i; ST.bag[i] = !ST.bag[i]; save(); vib(10); re(); };
+
+/* ======================= СПИНА И ГЛАЗА ======================= */
+function bodyStreak() { let n = 0; const d = new Date(); if (!ST.body.days[dkey(d)]) d.setDate(d.getDate() - 1); while (ST.body.days[dkey(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
+function bodyHome() {
+  const st = bodyStreak(), tot = Object.keys(ST.body.days).length;
+  return { title: 'Спина и глаза', html: `
+  <p class="lsub">Короткие разминки с таймером — для тех, кто много сидит и смотрит в экран.</p>
+  <div class="card" style="display:flex;gap:24px;align-items:center"><div><div class="big" style="font-size:30px">${st}</div><small class="foot" style="margin:0">${plural(st, 'день', 'дня', 'дней')} подряд</small></div><div><div class="big" style="font-size:30px">${tot}</div><small class="foot" style="margin:0">всего дней</small></div><div style="flex:1;text-align:right;font-size:28px">${ST.body.days[dkey()] ? '<span style="color:var(--green)">✓</span>' : ''}</div></div>
+  <h2 class="sh">Разминки</h2>
+  ${BODY.programs.map(p => { const s = p.ex.reduce((a, e) => a + e[1], 0) + (p.ex.length - 1) * 5; return `<button class="pl" data-go="body/run/${p.id}"><div class="ph" style="background:${p.c};color:#fff">${ic(p.id === 'eyes' ? 'eye' : 'heart')}</div><div class="pt"><b>${esc(p.n)}</b><small>${esc(p.sub)} · ${p.ex.length} ${plural(p.ex.length, 'упражнение', 'упражнения', 'упражнений')} · ${Math.round(s / 60)} мин</small></div>${chev}</button>`; }).join('')}
+  <h2 class="sh">Знать</h2>
+  <div class="list">${rowGo('body/facts', '#34c759', 'book', 'Что говорят исследования', 'Осанка, боль в спине, 20-20-20')}
+  ${rowGo('body/red', '#ff3b30', 'alert', 'Когда срочно к врачу', 'Тревожные симптомы')}</div>
+  <p class="foot">Упражнения не должны вызывать острую боль. Если больно — остановитесь. При хронической боли сначала посоветуйтесь с врачом.</p>` };
+}
+const BODYV = {
+  run(id) {
+    const P2 = BODY.programs.find(x => x.id === id); let tm = null, wl = null;
+    return { title: P2.n, backLabel: 'Назад', large: false, dark: true, html: `
+    <div class="bp" style="min-height:calc(100svh - 44px - env(safe-area-inset-top));gap:22px">
+      <div class="bpt" id="xi">${P2.ex.length} ${plural(P2.ex.length, 'упражнение', 'упражнения', 'упражнений')}</div>
+      <div class="ring"><svg viewBox="0 0 100 100" class="pr"><circle cx="50" cy="50" r="45" stroke="rgba(255,255,255,.12)"/><circle id="xr" cx="50" cy="50" r="45" stroke="${P2.c}" stroke-dasharray="282.7" stroke-dashoffset="0"/></svg><div class="ph" id="xn">${esc(P2.n)}</div><div class="sec" id="xs" style="font-size:28px;opacity:1;font-weight:600"></div></div>
+      <p id="xh" style="width:min(86vw,420px);color:#ddd;font-size:16px;text-align:center;line-height:1.45;min-height:70px">${esc(P2.sub)}. Нажмите «Начать».</p>
+      <div style="display:flex;gap:10px;width:min(80vw,320px)"><button class="bpb" id="xgo" style="flex:1">Начать</button><button class="bpb" id="xsk" style="width:auto;padding:0 18px;background:rgba(255,255,255,.14);color:#fff">Дальше</button></div>
+    </div>`,
+    mount(el) {
+      const st = { i: -1, rest: false, left: 0, dur: 1, on: false, last: 0 };
+      const xn = $('#xn', el), xs = $('#xs', el), xh = $('#xh', el), xi = $('#xi', el), xr = $('#xr', el), go = $('#xgo', el);
+      const show = () => { const e = P2.ex[st.i]; if (st.rest) { xn.textContent = 'Отдых'; xh.textContent = 'Дальше: ' + P2.ex[st.i + 1][0]; } else { xn.textContent = e[0]; xh.textContent = e[2]; } xi.textContent = (st.i + 1) + ' / ' + P2.ex.length; };
+      const next = () => {
+        if (!st.rest && st.i < P2.ex.length - 1 && st.i >= 0) { st.rest = true; st.left = st.dur = 5; beep(1, 660); }
+        else { st.rest = false; st.i++; if (st.i >= P2.ex.length) return done(); st.left = st.dur = P2.ex[st.i][1]; beep(2, 880); vib(20); }
+        show();
+      };
+      const done = () => { clearInterval(tm); st.on = false; ST.body.days[dkey()] = (ST.body.days[dkey()] || 0) + 1; save(); xn.textContent = 'Готово!'; xs.textContent = ''; xh.textContent = 'Серия: ' + bodyStreak() + ' ' + plural(bodyStreak(), 'день', 'дня', 'дней') + '. Отличная работа.'; xr.style.strokeDashoffset = 0; go.textContent = 'Ещё раз'; st.i = -1; beep(3, 1046); vib([30, 60, 30]); try { wl && wl.release(); } catch (e) {} };
+      const tick = () => { const now = performance.now(); st.left -= (now - st.last) / 1000; st.last = now; if (st.left <= 0) next(); if (st.i < 0 || !st.on) return; xs.textContent = Math.ceil(st.left); xr.style.strokeDashoffset = 282.7 * (1 - st.left / st.dur); if (!st.rest && st.left <= 3 && Math.ceil(st.left) !== st.lastS) { st.lastS = Math.ceil(st.left); beep(1, 520); } };
+      go.onclick = async () => { if (!st.on) { st.on = true; go.textContent = 'Пауза'; if (st.i < 0) next(); st.last = performance.now(); tm = setInterval(tick, 100); wl = await wakeLock(); } else { st.on = false; clearInterval(tm); go.textContent = 'Продолжить'; } };
+      $('#xsk', el).onclick = () => { if (st.i < 0) return; st.left = 0; st.last = performance.now(); if (!st.on) { next(); xs.textContent = Math.ceil(st.left); } };
+      this.unmount = () => { clearInterval(tm); try { wl && wl.release(); } catch (e) {} };
+    } };
+  },
+  facts() { return { title: 'Исследования', backLabel: 'Спина и глаза', html: `<p class="lsub">Нажмите, чтобы прочитать подробнее.</p>${BODY.facts.map(t => { const l = LV[t.lvl]; return `<div class="tip"><button data-act="tip"><span class="tt">${esc(t.t)}</span><span class="lv ${l[0]}">${l[1]}</span><svg class="arr chev" viewBox="0 0 8 13">${P.chev}</svg></button><div class="tb">${esc(t.d)}<div class="why"><i style="margin-top:0">Источник: ${esc(t.src)}</i></div></div></div>`; }).join('')}` }; },
+  red() { return { title: 'Срочно к врачу', backLabel: 'Спина и глаза', html: `<p class="lsub">Если боль в спине или проблемы со зрением сопровождаются одним из этих признаков — не ждите, обратитесь к врачу сегодня или звоните 103.</p><div class="list">${BODY.red.map(u => `<div class="row"><span class="nox">!</span><div class="rt"><small class="ink">${esc(u)}</small></div></div>`).join('')}</div>` }; }
+};
+
+/* ======================= РЕЗЕРВНАЯ КОПИЯ ======================= */
+function backupView() {
+  return { title: 'Резервная копия', backLabel: 'Знаю как', html: `
+  <p class="lsub">Все записи хранятся только на этом телефоне. Сохраните копию в файл — и восстановите её после чистки браузера или на новом телефоне.</p>
+  <div class="list"><button class="row ic" data-act="bexp"><div class="chip" style="background:var(--blue)">${ic('doc')}</div><div class="rt"><b>Сохранить копию</b><small>Файл .json — в «Файлы» или мессенджер</small></div></button>
+  <label class="row ic" style="cursor:pointer"><div class="chip" style="background:var(--green)">${ic('back2')}</div><div class="rt"><b>Восстановить из файла</b><small>Текущие данные будут заменены</small></div><input type="file" accept=".json,application/json" hidden id="bimp"></label></div>
+  <h2 class="sh">Опасная зона</h2><div class="list"><button class="row" data-act="bwipe"><div class="rt"><b style="color:var(--red)">Удалить все данные</b></div></button></div>
+  <p class="foot">Размер данных: ${Math.round((localStorage.getItem(KEY) || '').length / 1024)} КБ.</p>`,
+  mount(el) {
+    $('#bimp', el).onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (!d || typeof d !== 'object' || !('sleep' in d || 'plants' in d)) throw 0; sheet('Восстановить?', '<p class="foot" style="margin:0 0 8px">Данные на этом телефоне будут заменены данными из файла.</p>', null, 'Восстановить', () => { localStorage.setItem(KEY, JSON.stringify(d)); location.hash = ''; location.reload(); }); } catch (x) { toast('Это не файл копии «Знаю как»'); } }; r.readAsText(f); };
+  } };
+}
+ACT.bexp = () => {
+  const name = 'znayu-kak-' + dkey() + '.json', blob = new Blob([JSON.stringify(ST)], { type: 'application/json' });
+  try { const file = new File([blob], name, { type: 'application/json' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Копия «Знаю как»' }).catch(() => {}); return; } } catch (e) {}
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('Файл сохранён');
+};
+ACT.bwipe = () => sheet('Удалить всё?', '<p class="foot" style="margin:0 0 8px">Растения, дневник сна, питомцы, отметки — всё будет удалено с этого телефона. Отменить нельзя.</p>', null, 'Удалить', () => { localStorage.removeItem(KEY); location.hash = ''; location.reload(); });
+
+const R2 = { aid: [AIDV, aidHome], offline: [OFFV, offHome], pets: [PETSV, petsHome], rights: [RIGHTSV, rightsHome], kitchen: [KITV, kitHome], safety: [SAFEV, safeHome], body: [BODYV, bodyHome] };
+
+function offWidget() {
+  const r = ST.off.run, d = chDay(), k = ST.kit.filter(t => !t.rang);
+  if (k.length) return `<button class="wi" data-go="kitchen"><div class="chip" style="background:${APPS[7].c}">${ic('timer')}</div><div><b>${esc(k[0].n)}: ещё ${Math.max(1, Math.ceil((k[0].end - Date.now()) / 60000))} мин</b><small>Кухонный таймер${k.length > 1 ? ' · всего ' + k.length : ''}</small></div></button>`;
+  return `<button class="wi" data-go="${r ? 'offline/timer' : 'offline'}"><div class="chip" style="background:${APPS[4].c}">${ic('phone')}</div><div><b>${r ? 'Телефон отложен · осталось ' + Math.max(1, Math.ceil((r.end - Date.now()) / 60000)) + ' мин' : d ? 'Челлендж без телефона: день ' + d : 'Положи телефон на 30 минут'}</b><small>${d ? esc(OFF.challenge[d - 1]) : 'Таймер, челлендж на 30 дней и 100+ идей'}</small></div></button>`;
+}
+
 /* ---------- старт ---------- */
 const want = decodeURIComponent((location.hash || '').slice(1));
 history.replaceState({ d: 1 }, '', '#home');
 go('home', false);
-if (want && want !== 'home' && /^(sleep|calm|plants)/.test(want)) setTimeout(() => go(want), 50);
+if (want && want !== 'home' && /^(sleep|calm|plants|aid|offline|pets|rights|kitchen|safety|body|backup)(\/|$)/.test(want)) setTimeout(() => go(want), 50);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden && stack.length === 1) refresh(stack[0]); });
 })();
