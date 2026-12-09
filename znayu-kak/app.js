@@ -3,7 +3,7 @@
 
 /* ---------- хранилище ---------- */
 const KEY = 'znayu-v1';
-const DEF = { plants: [], date: { start: null, done: {} }, sleep: { wake: '07:00', bed: '23:00', mode: 'wake', log: [], morning: {}, caf: {} }, calm: { days: {}, imst: {} }, off: { sess: [], run: null, ch: { start: null, done: {} } }, aidkit: {}, bag: {}, body: { days: {} }, kit: [], rights: {} };
+const DEF = { plants: [], date: { start: null, done: {} }, sleep: { wake: '07:00', bed: '23:00', mode: 'wake', log: [], morning: {}, caf: {} }, calm: { days: {}, imst: {} }, off: { sess: [], run: null, ch: { start: null, done: {} } }, aidkit: {}, bag: {}, body: { days: {} }, kit: [], rights: {}, study: { sess: [], run: null, cards: [], work: 25, brk: 5, task: '', pre: {} }, rem: {}, ui: { theme: 'auto', order: [], hidden: {}, tipDay: null, tipShift: 0 } };
 let ST;
 try { ST = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { ST = JSON.parse(JSON.stringify(DEF)); }
 Object.keys(DEF).forEach(k => { const d = JSON.parse(JSON.stringify(DEF[k])); if (ST[k] == null || typeof ST[k] !== typeof d || Array.isArray(d) !== Array.isArray(ST[k])) ST[k] = d; else if (!Array.isArray(d) && typeof d === 'object') ST[k] = Object.assign(d, ST[k]); });
@@ -60,6 +60,8 @@ const P = {
   scale: '<path d="M4 20h16l-2-11H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>',
   snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   star: '<path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6-4.9-4.6 6.6-.8z" fill="currentColor"/>',
+  cap: '<path d="M1.5 9 12 4l10.5 5L12 14z" fill="currentColor"/><path d="M6 11.5V16c0 1.6 2.7 3.5 6 3.5s6-1.9 6-3.5v-4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21.5 9.5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  gear: '<circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
 };
 const ic = (n, vb = '0 0 24 24') => `<svg viewBox="${vb}" aria-hidden="true">${P[n]}</svg>`;
@@ -73,6 +75,7 @@ const APPS = [
   { id: 'plants', n: 'Растения', c: 'linear-gradient(160deg,#8bc34a,#2e7d32)', i: 'leaf' },
   { id: 'aid', n: 'Первая помощь', c: 'linear-gradient(160deg,#ff6961,#d70015)', i: 'aid' },
   { id: 'offline', n: 'Без телефона', c: 'linear-gradient(160deg,#ffcc00,#ff9500)', i: 'phone' },
+  { id: 'study', n: 'Учёба и фокус', c: 'linear-gradient(160deg,#bf5af2,#5e5ce6)', i: 'cap' },
   { id: 'rights', n: 'Права покупателя', c: 'linear-gradient(160deg,#5ac8fa,#007aff)', i: 'shield' },
   { id: 'kitchen', n: 'Кухня', c: 'linear-gradient(160deg,#ff9f6b,#ff375f)', i: 'pot' },
   { id: 'safety', n: 'ЧС', c: 'linear-gradient(160deg,#8e8e93,#3a3a3c)', i: 'alert' },
@@ -177,6 +180,8 @@ function view(route) {
     if (a === 'plants') return b ? PLANTV[b](c) : plantsHome();
     if (R2[a]) return b ? R2[a][0][b](c) : R2[a][1]();
     if (a === 'backup') return backupView();
+    if (a === 'settings') return b ? SETV[b]() : settingsView();
+    if (a === 'remind') return remindView();
   } catch (e) { console.error(e); }
   return home();
 }
@@ -191,7 +196,7 @@ function home() {
   const streak = calmStreak();
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   return { noNav: true, html: `
-  <div class="hdate">${WD[now.getDay()]}, ${fmtDate(now)}</div>
+  <div class="hhead"><div class="hdate">${WD[now.getDay()]}, ${fmtDate(now)}</div><button class="gear" data-go="settings" aria-label="Настройки">${ic('gear')}</button></div>
   <h1 class="lt" style="margin-top:2px">Знаю как</h1>
   <div class="wid">
     <button class="wi" data-go="sleep"><div class="chip" style="background:${APPS[0].c}">${ic('moon')}</div><div><b>Подъём в ${ST.sleep.wake} — лечь в ${bed}</b><small>5 циклов сна, около 7,5 часа</small></div></button>
@@ -199,9 +204,10 @@ function home() {
     <button class="wi" data-go="plants"><div class="chip" style="background:${APPS[2].c}">${ic('drop')}</div><div><b>${ST.plants.length ? (due.length ? 'Полить: ' + esc(due.map(p => p.name).slice(0, 3).join(', ')) : 'Все растения политы') : 'Вырастите финик из косточки'}</b><small>${ST.plants.length ? ST.plants.length + ' ' + plural(ST.plants.length, 'растение', 'растения', 'растений') + ' в коллекции' : 'Пошаговая инструкция и дневник роста'}</small></div></button>
     ${offWidget()}
   </div>
-  <div class="grid">${APPS.map(x => `<button class="app${x.soon ? ' lock' : ''}" data-go="${x.id}"><div class="ico" style="background:${x.c}">${ic(x.i)}</div><span>${esc(x.n)}</span>${x.soon ? '<em class="soon">скоро</em>' : ''}</button>`).join('')}</div>
+  ${tipCard()}
+  <div class="grid">${orderedApps().filter(x => !ST.ui.hidden[x.id]).map(x => `<button class="app${x.soon ? ' lock' : ''}" data-go="${x.id}"><div class="ico" style="background:${x.c}">${ic(x.i)}</div><span>${esc(x.n)}</span>${x.soon ? '<em class="soon">скоро</em>' : ''}</button>`).join('')}</div>
   ${standalone ? '' : `<div class="install"><div class="chip" style="background:var(--blue)">${ic('plus')}</div><div>${isIOS ? '<b>Установите на телефон:</b> нажмите «Поделиться» внизу Safari, затем «На экран „Домой“».' : '<b>Установите на телефон:</b> меню браузера ⋮ → «Добавить на главный экран».'}</div></div>`}
-  <div class="list mt2">${rowGo('backup', '#8e8e93', 'doc', 'Резервная копия', 'Сохранить или восстановить данные')}</div>
+  <div class="list mt2">${rowGo('settings', '#8e8e93', 'gear', 'Настройки', 'Тема, главный экран, напоминания, копия')}</div>
   <p class="foot center mt2">Советы основаны на исследованиях и не заменяют консультацию врача.<br>Данные хранятся только на этом устройстве.</p>` };
 }
 
@@ -795,7 +801,7 @@ const BODYV = {
 
 /* ======================= РЕЗЕРВНАЯ КОПИЯ ======================= */
 function backupView() {
-  return { title: 'Резервная копия', backLabel: 'Знаю как', html: `
+  return { title: 'Резервная копия', backLabel: 'Настройки', html: `
   <p class="lsub">Все записи хранятся только на этом телефоне. Сохраните копию в файл — и восстановите её после чистки браузера или на новом телефоне.</p>
   <div class="list"><button class="row ic" data-act="bexp"><div class="chip" style="background:var(--blue)">${ic('doc')}</div><div class="rt"><b>Сохранить копию</b><small>Файл .json — в «Файлы» или мессенджер</small></div></button>
   <label class="row ic" style="cursor:pointer"><div class="chip" style="background:var(--green)">${ic('back2')}</div><div class="rt"><b>Восстановить из файла</b><small>Текущие данные будут заменены</small></div><input type="file" accept=".json,application/json" hidden id="bimp"></label></div>
@@ -820,11 +826,193 @@ function offWidget() {
   return `<button class="wi" data-go="${r ? 'offline/timer' : 'offline'}"><div class="chip" style="background:${APPS.find(x => x.id === 'offline').c}">${ic('phone')}</div><div><b>${r ? 'Телефон отложен · осталось ' + Math.max(1, Math.ceil((r.end - Date.now()) / 60000)) + ' мин' : d ? 'Челлендж без телефона: день ' + d : 'Положи телефон на 30 минут'}</b><small>${d ? esc(OFF.challenge[d - 1]) : 'Таймер, челлендж на 30 дней и 100+ идей'}</small></div></button>`;
 }
 
+/* ======================= УЧЁБА И ФОКУС ======================= */
+function studyStats() { const k = dkey(), S = ST.study.sess; const t = S.filter(s => s.d === k); return { n: t.length, min: t.reduce((a, s) => a + s.min, 0), all: S.reduce((a, s) => a + s.min, 0) }; }
+function studyStreak() { const days = {}; ST.study.sess.forEach(s => days[s.d] = 1); let n = 0; const d = new Date(); if (!days[dkey(d)]) d.setDate(d.getDate() - 1); while (days[dkey(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
+const dueCards = () => ST.study.cards.filter(c => c.due <= dkey());
+function studyHome() {
+  const s = studyStats(), st = studyStreak(), r = ST.study.run, due = dueCards().length;
+  return { title: 'Учёба и фокус', html: `
+  <p class="lsub">Фокус-таймер, карточки для запоминания и техники учёбы, которые реально работают по исследованиям.</p>
+  <button class="putb" data-go="study/focus" style="background:linear-gradient(135deg,#bf5af2,#5e5ce6)">${ic('timer')}<div><b>${r ? (r.phase === 'work' ? 'Идёт фокус' : 'Перерыв') + (r.paused ? ' · пауза' : '') : 'Фокус ' + ST.study.work + ' минут'}</b><small>${r ? 'Осталось ' + mmss(((r.paused ? r.left : r.end - Date.now())) / 1000) : 'Работа ' + ST.study.work + ' мин → перерыв ' + ST.study.brk + ' мин'}</small></div></button>
+  <div class="card stat3"><div><b>${s.n}</b><small>${plural(s.n, 'сессия', 'сессии', 'сессий')} сегодня</small></div><div><b>${hm(s.min)}</b><small>фокуса сегодня</small></div><div><b>${st}</b><small>${plural(st, 'день', 'дня', 'дней')} подряд</small></div></div>
+  <h2 class="sh">Запоминание</h2>
+  <div class="list">${rowGo('study/cards', '#5e5ce6', 'doc', 'Карточки', ST.study.cards.length ? ST.study.cards.length + ' ' + plural(ST.study.cards.length, 'карточка', 'карточки', 'карточек') + (due ? ' · на сегодня ' + due : ' · на сегодня всё') : 'Слова, даты, формулы — с умным повторением', due ? '<span class="badge2">' + due + '</span>' : '')}
+  ${rowGo('study/tech', '#34c759', 'book', 'Как учиться эффективнее', STUDY.tech.length + ' техник с исследованиями')}</div>
+  <p class="foot">Всего в фокусе: ${hm(s.all)}.</p>` };
+}
+function studyTick() {
+  const r = ST.study.run; if (!r || r.paused || Date.now() < r.end) return;
+  if (r.phase === 'work') {
+    ST.study.sess.push({ d: dkey(), min: r.dur }); ST.study.sess = ST.study.sess.slice(-1000); r.cycle = (r.cycle || 0) + 1;
+    const long = r.cycle % 4 === 0, b = long ? ST.study.brk * 3 : ST.study.brk;
+    Object.assign(r, { phase: 'break', dur: b, end: Date.now() + b * 60000 });
+    if (!document.hidden) { toast(long ? 'Отлично! Длинный перерыв ' + b + ' мин' : 'Сессия засчитана. Перерыв ' + b + ' мин'); beep(3, 880); vib([60, 80, 60]); }
+  } else {
+    Object.assign(r, { phase: 'ready', paused: true, left: ST.study.work * 60000, dur: ST.study.work });
+    if (!document.hidden) { toast('Перерыв окончен. Готовы продолжить?'); beep(2, 660); vib(80); }
+  }
+  save(); const c = cur(); if (c && /^study/.test(c.route)) re();
+}
+setInterval(studyTick, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) studyTick(); });
+const STUDYV = {
+  focus() {
+    const r = ST.study.run; let iv = null; UI.fmode = String(ST.study.work);
+    const phase = !r ? 'idle' : r.phase, left = !r ? ST.study.work * 60 : (r.paused ? r.left : r.end - Date.now()) / 1000, dur = r ? r.dur : ST.study.work;
+    const col = phase === 'break' ? '#34c759' : '#5e5ce6';
+    return { title: 'Фокус', backLabel: 'Учёба', large: false, html: `
+    <div class="card center">
+      <div class="fring"><svg viewBox="0 0 100 100" class="pr"><circle cx="50" cy="50" r="45" stroke="var(--fill)"/><circle id="fr" cx="50" cy="50" r="45" stroke="${col}" stroke-dasharray="282.7" stroke-dashoffset="${282.7 * (1 - left / (dur * 60))}"/></svg>
+      <div><small id="fph" style="color:${col}">${phase === 'work' ? 'Фокус' : phase === 'break' ? 'Перерыв' : phase === 'ready' ? 'Перерыв окончен' : 'Готовы?'}</small><div class="big" id="ft">${mmss(left)}</div><small>${r ? 'сессия ' + ((r.cycle || 0) % 4 + (phase === 'work' ? 1 : 0) || 4) + ' из 4' : ST.study.work + ' / ' + ST.study.brk + ' мин'}</small></div></div>
+      ${r && r.task ? `<p class="mt" style="font-weight:600">${esc(r.task)}</p>` : ''}
+      ${!r ? `<input class="field mt" id="ftask" placeholder="Над чем работаете? (необязательно)" maxlength="60" value="${esc(ST.study.task || '')}">` : ''}
+      <div class="row2 mt">${!r ? `<button class="btn" data-act="fstart" style="grid-column:1/-1;background:#5e5ce6">Начать фокус</button>`
+        : phase === 'ready' ? `<button class="btn" data-act="fnext" style="background:#5e5ce6">Начать фокус</button><button class="btn red" data-act="fstop">Закончить</button>`
+        : `<button class="btn tint" data-act="fpause">${r.paused ? 'Продолжить' : 'Пауза'}</button><button class="btn red" data-act="${phase === 'break' ? 'fskip' : 'fstop'}">${phase === 'break' ? 'Пропустить' : 'Стоп'}</button>`}</div>
+    </div>
+    ${!r ? `<h2 class="sh">Длительность</h2>${segUI('fmode', [['25', '25 / 5 мин'], ['50', '50 / 10 мин'], ['15', '15 / 3 мин']])}` : ''}
+    <h2 class="sh">Перед началом</h2>${checklist(STUDY.before, ST.study.pre[dkey()] || {}, 'fpre')}
+    <p class="foot">После 4 сессий — длинный перерыв. Сигнал звучит, пока приложение открыто. Таймер идёт, даже если экран заблокирован.</p>`,
+    mount(el) {
+      const upd = () => { const r2 = ST.study.run; if (!r2 || r2.paused) return; const l = (r2.end - Date.now()) / 1000; $('#ft', el).textContent = mmss(l); $('#fr', el).style.strokeDashoffset = 282.7 * (1 - Math.max(0, l) / (r2.dur * 60)); };
+      iv = setInterval(upd, 500);
+      this.unmount = () => clearInterval(iv);
+    } };
+  },
+  cards() {
+    const C = ST.study.cards, due = dueCards().length;
+    return { title: 'Карточки', backLabel: 'Учёба', right: '<button class="nbtn" data-act="cardadd">Добавить</button>', html: `
+    <div class="card center"><div class="big" style="color:#5e5ce6">${due}</div><p class="foot" style="margin:2px 0 14px">${due ? plural(due, 'карточка ждёт', 'карточки ждут', 'карточек ждут') + ' повторения' : C.length ? 'На сегодня всё повторено' : 'Добавьте первую карточку'}</p>
+    ${due ? '<button class="btn" data-go="study/review" style="background:#5e5ce6">Повторить</button>' : `<button class="btn tint" data-act="cardadd">Добавить карточку</button>`}</div>
+    <p class="foot">Как работает: вспомните ответ, потом откройте его. «Помню» — карточка вернётся через 1, 3, 7, 14, 30 дней. «Не помню» — завтра снова. Так учат по методу интервальных повторений.</p>
+    ${C.length ? `<h2 class="sh">Все карточки · ${C.length}</h2><div class="list">${C.map((c, i) => `<div class="row"><div class="rt"><b>${esc(c.q)}</b><small>${esc(c.a)} · ${c.due <= dkey() ? 'сегодня' : 'повтор ' + fmtD(parseKey(c.due))}</small></div><button class="nbtn" style="color:var(--red)" data-act="carddel" data-i="${i}">Удалить</button></div>`).join('')}</div>` : ''}` };
+  },
+  review() {
+    if (!(UI.rq && UI.rq.length)) { UI.rq = dueCards().map(c => ST.study.cards.indexOf(c)); UI.show = 0; UI.wrong = []; }
+    const q = UI.rq;
+    if (!q.length) return { title: 'Повторение', backLabel: 'Карточки', html: `<div class="card center"><div class="big" style="color:var(--green)">Готово!</div><p class="foot" style="margin:6px 0 14px">Все карточки на сегодня повторены. Возвращайтесь завтра.</p><button class="btn" data-act="back">К карточкам</button></div>`, mount() { UI.rq = null; } };
+    const c = ST.study.cards[q[0]];
+    return { title: 'Повторение', backLabel: 'Карточки', html: `
+    <p class="foot center" style="margin:0 0 10px">Осталось: ${q.length}</p>
+    <div class="fcard"><small>Вопрос</small><b>${esc(c.q)}</b>${UI.show ? `<hr><small>Ответ</small><b>${esc(c.a)}</b>` : ''}</div>
+    ${UI.show ? `<div class="row2 mt"><button class="btn red" data-act="rev" data-ok="0">Не помню</button><button class="btn" data-act="rev" data-ok="1" style="background:var(--green)">Помню</button></div>` : `<button class="btn mt" data-act="revshow" style="background:#5e5ce6">Показать ответ</button>`}
+    <p class="foot center">Сначала честно попробуйте вспомнить.</p>` };
+  },
+  tech() { return { title: 'Как учиться', backLabel: 'Учёба', html: `<p class="lsub">Нажмите, чтобы прочитать подробнее.</p>${STUDY.tech.map(t => { const l = LV[t.lvl]; return `<div class="tip"><button data-act="tip"><span class="tt">${esc(t.t)}</span><span class="lv ${l[0]}">${l[1]}</span><svg class="arr chev" viewBox="0 0 8 13">${P.chev}</svg></button><div class="tb">${esc(t.d)}<div class="why"><b>Что сделать: </b>${esc(t.tip)}<i>Источник: ${esc(t.src)}</i></div></div></div>`; }).join('')}` }; }
+};
+R2.study = [STUDYV, studyHome];
+ACT.fstart = () => { const t = $('#ftask'); ST.study.task = t ? t.value.trim() : ''; const w = ST.study.work; ST.study.run = { phase: 'work', dur: w, end: Date.now() + w * 60000, cycle: 0, task: ST.study.task }; save(); beep(1, 660); toast('Фокус начался. Уберите телефон'); re(); };
+ACT.fnext = () => { const r = ST.study.run, w = ST.study.work; Object.assign(r, { phase: 'work', dur: w, end: Date.now() + w * 60000, paused: false }); save(); beep(1, 660); re(); };
+ACT.fpause = () => { const r = ST.study.run; if (r.paused) { r.end = Date.now() + r.left; r.paused = false; } else { r.left = r.end - Date.now(); r.paused = true; } save(); re(); };
+ACT.fskip = () => { ST.study.run.end = Date.now() - 1; studyTick(); };
+ACT.fstop = () => { const r = ST.study.run; if (r && r.phase === 'work' && !r.paused) { const done = Math.floor((Date.now() - (r.end - r.dur * 60000)) / 60000); if (done >= 5) { ST.study.sess.push({ d: dkey(), min: done }); toast('Засчитано ' + done + ' мин фокуса'); } } ST.study.run = null; save(); re(); };
+ACT.fpre = b => { const k = dkey(), i = b.dataset.i; ST.study.pre = { [k]: Object.assign({}, ST.study.pre[k]) }; ST.study.pre[k][i] = !ST.study.pre[k][i]; save(); vib(10); re(); };
+const _seg = ACT.seg; ACT.seg = b => { if (b.dataset.k === 'fmode') { const w = +b.dataset.v; ST.study.work = w; ST.study.brk = w === 50 ? 10 : w === 15 ? 3 : 5; save(); } _seg(b); };
+ACT.cardadd = () => sheet('Новая карточка', `<div class="fl"><label>Вопрос или слово</label><input class="field" id="cq" maxlength="140" placeholder="Например: apple"></div><div class="fl mt"><label>Ответ</label><input class="field" id="ca" maxlength="200" placeholder="яблоко"></div><p class="foot" style="margin:10px 4px 0">После «Готово» окно останется открытым, если хотите добавить ещё — нажмите «Ещё одну».</p><button class="btn tint mt" id="cmore">Сохранить и ещё одну</button>`,
+  (s, close) => { const add = () => { const q = $('#cq', s).value.trim(), a = $('#ca', s).value.trim(); if (!q || !a) { toast('Заполните вопрос и ответ'); return false; } ST.study.cards.push({ q, a, box: 0, due: dkey() }); save(); return true; }; $('#cmore', s).onclick = () => { if (add()) { $('#cq', s).value = ''; $('#ca', s).value = ''; $('#cq', s).focus(); toast('Добавлено'); re(); } }; s._add = add; $('#cq', s).focus(); },
+  'Готово', s => { const q = $('#cq', s).value.trim(), a = $('#ca', s).value.trim(); if (q || a) { if (!s._add()) return false; } re(); });
+ACT.carddel = b => { ST.study.cards.splice(+b.dataset.i, 1); save(); re(); };
+ACT.revshow = () => { UI.show = 1; re(); };
+ACT.rev = b => { const i = UI.rq.shift(), c = ST.study.cards[i]; if (+b.dataset.ok && (UI.wrong || []).includes(i)) { c.box = 1; c.due = dkey(addDays(new Date(), 1)); } else if (+b.dataset.ok) { c.box = Math.min(5, c.box + 1); c.due = dkey(addDays(new Date(), STUDY.box[c.box])); } else { c.box = 1; c.due = dkey(addDays(new Date(), 1)); if (!UI.rq.includes(i)) UI.rq.push(i); (UI.wrong = UI.wrong || []).push(i); } UI.show = 0; save(); vib(10); if (!UI.rq.length) UI.rq = []; re(); };
+
+/* ======================= НАПОМИНАНИЯ (через календарь) ======================= */
+const SITE = location.origin;
+function remindItems() {
+  const bed = fmtMin(toMin(ST.sleep.wake) - 15 - 5 * 90 - 30);
+  const L = [
+    { id: 'bed', n: 'Пора готовиться ко сну', sub: 'За 30 минут до сна по калькулятору', t: bed, r: 'd', go: 'sleep', m: 'Приглушите свет, отложите телефон.' },
+    { id: 'wake', n: 'Утренний свет', sub: 'Сразу после подъёма', t: ST.sleep.wake, r: 'd', go: 'sleep/morning', m: 'Выйдите на свет на 5–10 минут.' },
+    { id: 'calm', n: 'Дыхание 5 минут', sub: 'Раздел «Спокойствие»', t: '13:00', r: 'd', go: 'calm', m: 'Циклический вздох — 5 минут.' },
+    { id: 'body', n: 'Разминка для спины', sub: 'По будням', t: '15:00', r: 'w', go: 'body', m: 'Встаньте и разомнитесь 5 минут.' },
+    { id: 'study', n: 'Время учёбы', sub: 'Фокус-сессия и повторение карточек', t: '18:00', r: 'd', go: 'study', m: 'Одна фокус-сессия 25 минут.' },
+    { id: 'off', n: 'Вечер без телефона', sub: 'Челлендж и таймер «Положи телефон»', t: '20:00', r: 'd', go: 'offline', m: 'Положите телефон на час.' }
+  ];
+  ST.plants.forEach((p, i) => { const due = addDays(p.last ? parseKey(p.last) : new Date(), p.every || 7); L.push({ id: 'pl' + i, n: 'Полить: ' + p.name, sub: 'Каждые ' + p.every + ' дн.', t: '10:00', r: 'd', n2: p.every, d: dkey(due < new Date() ? new Date() : due), go: 'plants', m: 'Проверьте почву и полейте.' }); });
+  L.forEach(x => { if (ST.rem[x.id]) x.t = ST.rem[x.id]; });
+  return L;
+}
+function icsUrl(x) { const q = new URLSearchParams({ t: x.n, h: x.t, r: x.r, n: x.n2 || 1, go: x.go || '', m: x.m || '', d: (x.d || dkey()).replace(/-/g, '') }); return SITE + '/ics?' + q; }
+function remindView() {
+  const L = remindItems(), standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  return { title: 'Напоминания', backLabel: 'Назад', html: `
+  <p class="lsub">Напоминания добавляются в календарь телефона — он пришлёт уведомление, даже если приложение закрыто. Выберите время и нажмите «В календарь».</p>
+  <div class="list">${L.map(x => `<div class="row rem"><div class="rt"><b>${esc(x.n)}</b><small>${esc(x.sub)}</small></div><input type="time" class="tin" data-rem="${x.id}" value="${x.t}"><button class="cal" data-act="ics" data-id="${x.id}" aria-label="Добавить в календарь">${ic('cal')}</button></div>`).join('')}</div>
+  <h2 class="sh">Своё напоминание</h2>
+  <div class="card fls"><div class="fl"><label>Текст</label><input class="field" id="rn" maxlength="60" placeholder="Например: выпить витамины"></div>
+  <div class="row2"><div class="fl"><label>Время</label><input type="time" class="field" id="rt" value="09:00"></div><div class="fl"><label>Повтор</label><select class="field" id="rr"><option value="d">Каждый день</option><option value="w">По будням</option><option value="o">Один раз (сегодня)</option></select></div></div>
+  <button class="btn" data-act="icsc">${ic('cal').replace('<svg', '<svg style="width:20px;height:20px"')} В календарь</button></div>
+  <h2 class="sh">Как это выглядит</h2>
+  <div class="card txt">${/android/i.test(navigator.userAgent) ? '<b>Android:</b> скачается файл события — откройте его, выберите «Календарь» и нажмите «Сохранить».' : `<b>iPhone:</b> откроется окно события — нажмите «Добавить все»${standalone ? '. Если окно не появилось, откройте сайт в Safari и добавьте напоминание оттуда.' : '.'}`} Удалить напоминание можно в самом календаре.</div>`,
+  mount(el) { el.querySelectorAll('[data-rem]').forEach(inp => inp.addEventListener('change', () => { if (inp.value) { ST.rem[inp.dataset.rem] = inp.value; save(); } })); } };
+}
+function openIcs(url) { const a = document.createElement('a'); a.href = url; a.rel = 'noopener'; if (window.navigator.standalone || matchMedia('(display-mode: standalone)').matches) a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); }
+ACT.ics = b => { const x = remindItems().find(y => y.id === b.dataset.id); const inp = $(`[data-rem="${x.id}"]`); if (inp && inp.value) x.t = inp.value; openIcs(icsUrl(x)); };
+ACT.icsc = () => { const n = $('#rn').value.trim(); if (!n) { toast('Напишите текст напоминания'); return; } openIcs(icsUrl({ n, t: $('#rt').value || '09:00', r: $('#rr').value, go: '', m: 'Знаю как' })); };
+
+/* ======================= СОВЕТ ДНЯ ======================= */
+function tipPool() {
+  const hid = ST.ui.hidden, L = [];
+  if (!hid.sleep) SLEEP.groups.forEach(g => g.tips.forEach(t => L.push({ a: 'sleep', t: t.t, d: t.d, go: 'sleep/tips/' + g.id })));
+  if (!hid.offline) OFF.research.forEach(t => L.push({ a: 'offline', t: t.tip, d: t.t + '. ' + t.src, go: 'offline/res' }));
+  if (!hid.body) BODY.facts.forEach(t => L.push({ a: 'body', t: t.t, d: t.d, go: 'body/facts' }));
+  if (!hid.study) STUDY.tech.forEach(t => L.push({ a: 'study', t: t.t, d: t.tip, go: 'study/tech' }));
+  if (!hid.kitchen) KITCHEN.subs.forEach(s => L.push({ a: 'kitchen', t: s[0], d: s[1], go: 'kitchen/subs' }));
+  if (!hid.safety) SAFE.scam.forEach(s => L.push({ a: 'safety', t: s[0], d: s[1], go: 'safety/scam' }));
+  if (!hid.rights) RIGHTS.topics.find(t => t.id === 'tricks').myths.forEach(s => L.push({ a: 'rights', t: '«' + s[0] + '» — неправда', d: s[1], go: 'rights/t/tricks' }));
+  return L;
+}
+function tipOfDay() { const L = tipPool(); if (!L.length) return null; const day = Math.floor(parseKey(dkey()) / 864e5), sh = ST.ui.tipDay === dkey() ? ST.ui.tipShift : 0; return L[(day * 7919 + sh * 104729) % L.length]; }
+function tipCard() {
+  const t = tipOfDay(); if (!t) return ''; const a = APPS.find(x => x.id === t.a);
+  return `<div class="tod"><div class="todh"><div class="chip" style="background:${a.c}">${ic(a.i)}</div><span>Совет дня · ${esc(a.n)}</span><button class="nbtn" data-act="tipnext" aria-label="Другой совет">Ещё</button></div><b>${esc(t.t)}</b><p>${esc(t.d)}</p><button class="todm" data-go="${t.go}">Подробнее ${chev}</button></div>`;
+}
+ACT.tipnext = () => { if (ST.ui.tipDay !== dkey()) { ST.ui.tipDay = dkey(); ST.ui.tipShift = 0; } ST.ui.tipShift++; save(); vib(8); re(); };
+
+/* ======================= НАСТРОЙКИ, ВНЕШНИЙ ВИД ======================= */
+function orderedApps() { const o = ST.ui.order.filter(id => APPS.some(a => a.id === id)); APPS.forEach(a => { if (!o.includes(a.id)) o.push(a.id); }); return o.map(id => APPS.find(a => a.id === id)); }
+function applyTheme() {
+  const t = ST.ui.theme, root = document.documentElement;
+  if (t === 'auto') delete root.dataset.theme; else root.dataset.theme = t;
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => { if (!m.dataset.media) m.dataset.media = m.getAttribute('media') || ''; if (t === 'auto') m.setAttribute('media', m.dataset.media); else { m.removeAttribute('media'); m.content = t === 'dark' ? '#000000' : '#f2f2f7'; } });
+  if (t === 'auto') { const ms = document.querySelectorAll('meta[name=theme-color]'); if (ms[0]) ms[0].content = '#f2f2f7'; if (ms[1]) ms[1].content = '#000000'; }
+}
+applyTheme();
+function settingsView() {
+  return { title: 'Настройки', backLabel: 'Знаю как', html: `
+  <h2 class="sh" style="margin-top:0">Тема</h2>
+  ${segUI2('theme', [['auto', 'Как в телефоне'], ['light', 'Светлая'], ['dark', 'Тёмная']], ST.ui.theme)}
+  <div class="list">${rowGo('settings/home', '#007aff', 'list', 'Главный экран', 'Порядок иконок и скрытые разделы')}
+  ${rowGo('remind', '#ff9500', 'cal', 'Напоминания', 'Через календарь телефона')}
+  ${rowGo('backup', '#8e8e93', 'doc', 'Резервная копия', 'Сохранить или восстановить данные')}</div>
+  <h2 class="sh">Без интернета</h2>
+  <div class="list"><div class="row"><div class="rt"><b>Работа офлайн</b><small id="offst">Проверяю…</small></div></div></div>
+  <p class="foot">После первого открытия всё приложение сохраняется на телефоне: инструкции первой помощи, ЧС и остальные разделы открываются даже без связи. Звонки 112 работают всегда.</p>`,
+  mount(el) {
+    const s = $('#offst', el);
+    if (!('caches' in window) || !('serviceWorker' in navigator)) { s.textContent = 'Браузер не поддерживает — откройте в Safari или Chrome'; return; }
+    Promise.all(['app.js', 'data_aid.js', 'data_study.js', 'index.html'].map(f => caches.match(f, { ignoreSearch: true }))).then(r => { s.innerHTML = r.every(Boolean) ? '<span style="color:var(--green)">Готово: всё сохранено на телефоне</span>' : 'Сохраняется… откройте приложение ещё раз с интернетом'; }).catch(() => { s.textContent = 'Не удалось проверить'; });
+  } };
+}
+function segUI2(k, opts, curv) { return `<div class="seg">${opts.map(([v, l]) => `<button data-act="setui" data-k="${k}" data-v="${v}" class="${curv === v ? 'on' : ''}">${l}</button>`).join('')}</div>`; }
+ACT.setui = b => { ST.ui[b.dataset.k] = b.dataset.v; save(); if (b.dataset.k === 'theme') applyTheme(); re(); };
+const SETV = {
+  home() {
+    const L = orderedApps();
+    return { title: 'Главный экран', backLabel: 'Настройки', html: `<p class="lsub">Стрелками меняйте порядок, переключателем скрывайте ненужные разделы.</p>
+    <div class="list">${L.map((a, i) => `<div class="row ic"><div class="chip" style="background:${a.c}">${ic(a.i)}</div><div class="rt"><b${ST.ui.hidden[a.id] ? ' style="opacity:.45"' : ''}>${esc(a.n)}</b></div><button class="mv" data-act="mv" data-id="${a.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Выше">↑</button><button class="mv" data-act="mv" data-id="${a.id}" data-d="1" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Ниже">↓</button><button class="sw${ST.ui.hidden[a.id] ? '' : ' on'}" data-act="hide" data-id="${a.id}" aria-label="Показывать"><i></i></button></div>`).join('')}</div>
+    <button class="btn tint mt2" data-act="uireset">Вернуть как было</button>` };
+  }
+};
+ACT.mv = b => { const L = orderedApps().map(a => a.id), i = L.indexOf(b.dataset.id), j = i + +b.dataset.d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; ST.ui.order = L; save(); vib(8); re(); };
+ACT.hide = b => { const id = b.dataset.id; if (!ST.ui.hidden[id] && orderedApps().filter(a => !ST.ui.hidden[a.id]).length <= 1) { toast('Хотя бы один раздел должен остаться'); return; } ST.ui.hidden[id] = !ST.ui.hidden[id]; if (!ST.ui.hidden[id]) delete ST.ui.hidden[id]; save(); vib(8); re(); };
+ACT.uireset = () => { ST.ui.order = []; ST.ui.hidden = {}; save(); toast('Порядок восстановлен'); re(); };
+
 /* ---------- старт ---------- */
 const want = decodeURIComponent((location.hash || '').slice(1));
 history.replaceState({ d: 1 }, '', '#home');
 go('home', false);
-if (want && want !== 'home' && /^(sleep|calm|plants|aid|offline|rights|kitchen|safety|body|backup)(\/|$)/.test(want)) setTimeout(() => go(want), 50);
+if (want && want !== 'home' && /^(sleep|calm|plants|aid|offline|rights|kitchen|safety|body|backup|study|settings|remind)(\/|$)/.test(want)) setTimeout(() => go(want), 50);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden && stack.length === 1) refresh(stack[0]); });
 })();

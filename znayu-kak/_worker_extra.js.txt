@@ -1,0 +1,8 @@
+function EXTRA(req,u){if(u.pathname!=='/ics')return null;const q=u.searchParams;
+const esc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+const t=(q.get('t')||'Напоминание').slice(0,80),h=/^\d\d:\d\d$/.test(q.get('h')||'')?q.get('h'):'09:00',r=q.get('r')||'d',n=Math.max(1,Math.min(60,parseInt(q.get('n'))||1)),go=(q.get('go')||'').replace(/[^a-z0-9\/_-]/gi,'').slice(0,40),m=(q.get('m')||'').slice(0,200);
+const d=/^\d{8}$/.test(q.get('d')||'')?q.get('d'):new Date().toISOString().slice(0,10).replace(/-/g,'');
+const link=u.origin+'/#'+(go||'home'),now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+const rr=r==='w'?'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR':r==='o'?'':'RRULE:FREQ=DAILY'+(n>1?';INTERVAL='+n:'');
+const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Znayu kak//RU','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@znayu-kak','DTSTAMP:'+now,'DTSTART:'+d+'T'+h.replace(':','')+'00','DURATION:PT10M',rr,'SUMMARY:'+esc(t),'DESCRIPTION:'+esc((m?m+'\n':'')+link),'URL:'+link,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc(t),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean);
+return new Response(L.join('\r\n')+'\r\n',{headers:{'content-type':'text/calendar; charset=utf-8','content-disposition':'inline; filename="znayu-kak.ics"','cache-control':'no-store','x-robots-tag':'noindex'}})}

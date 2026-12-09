@@ -18,7 +18,8 @@
 <style>
 :root{--bg:#f2f2f7;--card:#fff;--card2:#f2f2f7;--ink:#000;--sec:#3c3c4399;--ter:#3c3c434d;--sep:#3c3c4329;--blue:#007aff;--green:#34c759;--red:#ff3b30;--orange:#ff9500;--fill:#78788033;--navbg:rgba(242,242,247,.82);
 --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--ease:cubic-bezier(.32,.72,0,1)}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--ink:#fff;--sec:#ebebf599;--ter:#ebebf54d;--sep:#54545899;--blue:#0a84ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--fill:#7878805c;--navbg:rgba(0,0,0,.78)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--ink:#fff;--sec:#ebebf599;--ter:#ebebf54d;--sep:#54545899;--blue:#0a84ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--fill:#7878805c;--navbg:rgba(0,0,0,.78)}}
+:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--ink:#fff;--sec:#ebebf599;--ter:#ebebf54d;--sep:#54545899;--blue:#0a84ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--fill:#7878805c;--navbg:rgba(0,0,0,.78)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;min-width:0}
 html,body{height:100%;background:var(--bg);color:var(--ink);font:17px/1.35 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -63,7 +64,8 @@ button.row:active,a.row:active{background:var(--fill)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:9px;padding:2px;margin:0 0 16px}
 .seg button{height:30px;border-radius:7px;font-size:13px;font-weight:500}
 .seg button.on{background:var(--card);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);font-weight:600}
-@media (prefers-color-scheme:dark){.seg button.on{background:#636366}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .seg button.on{background:#636366}}
+:root[data-theme=dark] .seg button.on{background:#636366}
 /* home */
 .hdate{color:var(--sec);font-size:13px;font-weight:600;text-transform:uppercase;margin:calc(14px + env(safe-area-inset-top)) 4px 0}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 10px;margin:22px 4px 8px}
@@ -138,7 +140,8 @@ button.row:active,a.row:active{background:var(--fill)}
 .feat small{font-size:14px;opacity:.9;position:relative;max-width:65%}
 .pl{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left}
 .pl .ph{width:52px;height:52px;border-radius:12px;flex:none;background:#e8f5e9 center/cover;display:grid;place-items:center;color:#43a047}
-@media (prefers-color-scheme:dark){.pl .ph{background-color:#1b3320}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pl .ph{background-color:#1b3320}}
+:root[data-theme=dark] .pl .ph{background-color:#1b3320}
 .pl .ph svg{width:26px;height:26px}
 .pl .pt{flex:1}
 .pl b{font-size:16px;font-weight:600;display:block}
@@ -252,6 +255,36 @@ pre.claim{white-space:pre-wrap;font:14px/1.5 var(--font);overflow-wrap:anywhere;
 .okc{border:2px solid var(--green)}
 .back span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
 .nav .nt{max-width:46vw}
+
+/* stage 3 */
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.hhead{display:flex;align-items:flex-end;justify-content:space-between}
+.gear{width:36px;height:36px;border-radius:50%;background:var(--card);color:var(--blue);display:grid;place-items:center;margin:calc(8px + env(safe-area-inset-top)) 2px -40px 0;position:relative;z-index:2}
+.gear svg{width:21px;height:21px}
+.tod{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:10px}
+.todh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sec);font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.todh .chip{width:22px;height:22px;border-radius:6px}.todh .chip svg{width:14px;height:14px}
+.todh span{flex:1}.todh .nbtn{font-size:15px;text-transform:none;padding:4px;font-weight:500}
+.tod b{display:block;font-size:17px;margin-top:8px;line-height:1.3}
+.tod p{font-size:15px;color:var(--sec);line-height:1.4;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.todm{color:var(--blue);font-size:15px;margin-top:8px;display:flex;align-items:center;gap:6px}.todm .chev{color:var(--blue)}
+.fring{position:relative;width:min(64vw,250px);aspect-ratio:1;margin:4px auto 0;display:grid;place-items:center}
+.fring .big{font-size:52px}.fring small{font-size:14px;color:var(--sec)}.fring small#fph{font-weight:700;font-size:15px}
+.fring svg.pr{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.fring svg.pr circle{fill:none;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .4s linear}
+.fcard{background:var(--card);border-radius:20px;padding:28px 20px;min-height:220px;display:flex;flex-direction:column;justify-content:center;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+.fcard small{font-size:12px;color:var(--sec);text-transform:uppercase;letter-spacing:.04em}
+.fcard b{font-size:26px;margin:6px 0;overflow-wrap:anywhere}
+.fcard hr{border:0;border-top:1px dashed var(--sep);margin:14px 0}
+.badge2{background:var(--red);color:#fff;font-size:13px;font-weight:700;border-radius:11px;padding:2px 8px}
+.row.rem{gap:8px}.row.rem .tin{font-size:15px;padding:6px 6px}
+.cal{width:40px;height:40px;border-radius:10px;background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange);display:grid;place-items:center;flex:none}
+.cal svg{width:20px;height:20px}.cal:active{opacity:.6}
+.mv{width:32px;height:32px;border-radius:8px;background:var(--fill);font-size:16px;font-weight:700;flex:none}
+.mv:disabled{opacity:.25}
+.sw{width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;flex:none;transition:background .2s}
+.sw i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15);transition:transform .2s var(--ease)}
+.sw.on{background:var(--green)}.sw.on i{transform:translateX(20px)}
 </style>
 </head>
 <body>
@@ -262,6 +295,7 @@ pre.claim{white-space:pre-wrap;font:14px/1.5 var(--font);overflow-wrap:anywhere;
 <script src="data_aid.js"></script>
 <script src="data_offline.js"></script>
 <script src="data_more.js"></script>
+<script src="data_study.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
