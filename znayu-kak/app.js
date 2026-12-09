@@ -3,7 +3,7 @@
 
 /* ---------- хранилище ---------- */
 const KEY = 'znayu-v1';
-const DEF = { plants: [], date: { start: null, done: {} }, sleep: { wake: '07:00', bed: '23:00', mode: 'wake', log: [], morning: {}, caf: {} }, calm: { days: {}, imst: {} }, off: { sess: [], run: null, ch: { start: null, done: {} } }, aidkit: {}, pets: [], bag: {}, body: { days: {} }, kit: [], rights: {} };
+const DEF = { plants: [], date: { start: null, done: {} }, sleep: { wake: '07:00', bed: '23:00', mode: 'wake', log: [], morning: {}, caf: {} }, calm: { days: {}, imst: {} }, off: { sess: [], run: null, ch: { start: null, done: {} } }, aidkit: {}, bag: {}, body: { days: {} }, kit: [], rights: {} };
 let ST;
 try { ST = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { ST = JSON.parse(JSON.stringify(DEF)); }
 Object.keys(DEF).forEach(k => { const d = JSON.parse(JSON.stringify(DEF[k])); if (ST[k] == null || typeof ST[k] !== typeof d || Array.isArray(d) !== Array.isArray(ST[k])) ST[k] = d; else if (!Array.isArray(d) && typeof d === 'object') ST[k] = Object.assign(d, ST[k]); });
@@ -73,7 +73,6 @@ const APPS = [
   { id: 'plants', n: 'Растения', c: 'linear-gradient(160deg,#8bc34a,#2e7d32)', i: 'leaf' },
   { id: 'aid', n: 'Первая помощь', c: 'linear-gradient(160deg,#ff6961,#d70015)', i: 'aid' },
   { id: 'offline', n: 'Без телефона', c: 'linear-gradient(160deg,#ffcc00,#ff9500)', i: 'phone' },
-  { id: 'pets', n: 'Питомцы', c: 'linear-gradient(160deg,#ffb36b,#e07a1f)', i: 'paw' },
   { id: 'rights', n: 'Права покупателя', c: 'linear-gradient(160deg,#5ac8fa,#007aff)', i: 'shield' },
   { id: 'kitchen', n: 'Кухня', c: 'linear-gradient(160deg,#ff9f6b,#ff375f)', i: 'pot' },
   { id: 'safety', n: 'ЧС', c: 'linear-gradient(160deg,#8e8e93,#3a3a3c)', i: 'alert' },
@@ -629,71 +628,6 @@ document.addEventListener('visibilitychange', () => {
   else if (Date.now() - r.start > 5000) { r.peeks = (r.peeks || 0) + 1; save(); toast('Ещё ' + Math.ceil((r.end - Date.now()) / 60000) + ' мин. Положите телефон обратно'); if (cur().route === 'offline/timer') re(); }
 });
 
-/* ======================= ПИТОМЦЫ ======================= */
-function petNext(p) {
-  const out = [];
-  PETS.events.forEach(([id, n, every]) => { if (!every) return; const last = (p.log || []).filter(e => e.t === id).map(e => e.d).sort().pop(); if (!last) return; const next = addDays(parseKey(last), every); out.push({ id, n, next, left: daysBetween(new Date(), next) }); });
-  return out.sort((a, b) => a.left - b.left);
-}
-function petAge(p) { if (!p.born) return ''; const m = Math.max(0, Math.floor((new Date() - parseKey(p.born)) / (30.44 * 864e5))); return m < 12 ? m + ' мес.' : Math.floor(m / 12) + ' ' + plural(Math.floor(m / 12), 'год', 'года', 'лет'); }
-function petsHome() {
-  return { title: 'Питомцы', right: '<button class="nbtn" data-act="petadd">Добавить</button>', html: `
-  ${ST.pets.length ? ST.pets.map((p, i) => { const nx = petNext(p)[0]; return `<button class="pl" data-go="pets/p/${i}"><div class="ph" style="background:#fff3e0;color:#e07a1f">${ic('paw')}</div><div class="pt"><b>${esc(p.name)}</b><small>${PETS.types[p.type]}${p.born ? ' · ' + petAge(p) : ''}</small>${nx ? `<div style="margin-top:4px"><span class="due ${nx.left < 0 ? 'late' : nx.left <= 7 ? 'now' : 'ok'}">${esc(nx.n)}: ${nx.left < 0 ? 'просрочено' : nx.left === 0 ? 'сегодня' : 'через ' + nx.left + ' дн.'}</span></div>` : ''}</div>${chev}</button>`; }).join('')
-    : `<div class="card center"><p style="font-weight:600">Добавьте питомца</p><p class="foot" style="margin:6px 0 14px">Отмечайте прививки и обработки — приложение подскажет, когда следующая.</p><button class="btn" data-act="petadd" style="background:#e07a1f">Добавить питомца</button></div>`}
-  <h2 class="sh">Справочник</h2>
-  <div class="list">${rowGo('pets/food', '#ff3b30', 'alert', 'Опасная еда', 'Что нельзя кошкам и собакам')}
-  ${rowGo('pets/vacc', '#007aff', 'cal', 'Прививки и обработки', 'График для котят и щенков')}
-  ${rowGo('pets/urgent', '#d70015', 'aid', 'Срочно к ветеринару', 'Симптомы, с которыми нельзя ждать')}
-  ${rowGo('pets/plants', '#43a047', 'leaf', 'Ядовитые комнатные растения', 'Что убрать подальше')}
-  ${rowGo('pets/age', '#af52de', 'heart', 'Возраст в «человеческих» годах', 'И почему «умножить на 7» — миф')}</div>` };
-}
-const PETSV = {
-  p(i) {
-    const p = ST.pets[+i]; if (!p) return petsHome(); const nx = petNext(p);
-    return { title: p.name, backLabel: 'Питомцы', html: `
-    <div class="card" style="display:flex;gap:14px;align-items:center"><div class="ph" style="width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:#fff3e0;color:#e07a1f">${ic('paw').replace('<svg', '<svg style="width:34px;height:34px"')}</div><div><b style="font-size:20px">${esc(p.name)}</b><div class="foot" style="margin:2px 0 0">${PETS.types[p.type]}${p.born ? ' · ' + petAge(p) + ' · родился ' + fmtD(parseKey(p.born)) : ''}</div></div></div>
-    ${nx.length ? `<h2 class="sh">Следующие</h2><div class="list">${nx.map(x => `<div class="row"><div class="rt"><b>${esc(x.n)}</b><small>${fmtD(x.next)}</small></div><span class="due ${x.left < 0 ? 'late' : x.left <= 7 ? 'now' : 'ok'}">${x.left < 0 ? 'просрочено на ' + -x.left + ' дн.' : x.left === 0 ? 'сегодня' : 'через ' + x.left + ' дн.'}</span></div>`).join('')}</div>` : ''}
-    <h2 class="sh">Отметить сегодня</h2>
-    <div class="chips">${PETS.events.map(([id, n]) => `<button data-act="petev" data-i="${i}" data-t="${id}">${esc(n)}</button>`).join('')}</div>
-    <h2 class="sh">История</h2>
-    <div class="list">${(p.log || []).length ? p.log.slice().reverse().map((e, j) => `<div class="row"><div class="rt"><b>${esc((PETS.events.find(x => x[0] === e.t) || [, ''])[1])}</b><small>${fmtD(parseKey(e.d))}</small></div><button class="nbtn" style="color:var(--red)" data-act="petevdel" data-i="${i}" data-j="${p.log.length - 1 - j}">Удалить</button></div>`).join('') : '<div class="row"><div class="rt"><small>Пока пусто. Отметьте прививку или обработку выше.</small></div></div>'}</div>
-    <p class="foot">Интервалы: прививки и бешенство — раз в год, от глистов — раз в 3 месяца, от блох и клещей — раз в месяц. Точный график — по назначению ветеринара.</p>
-    <button class="btn red mt2" data-act="petdel" data-i="${i}">Удалить питомца</button>` };
-  },
-  food() {
-    const k = UI.food, L = PETS.food.both.concat(PETS.food[k]);
-    return { title: 'Опасная еда', backLabel: 'Питомцы', html: `${segUI('food', [['dog', 'Собака'], ['cat', 'Кошка']])}
-    <div class="warn">${esc(PETS.food.note)}</div>
-    ${L.map(f => `<div class="myth no"><b>${esc(f[0])}</b><p>${esc(f[1])}</p></div>`).join('')}` };
-  },
-  vacc() {
-    const k = UI.vacc;
-    return { title: 'Прививки', backLabel: 'Питомцы', html: `${segUI('vacc', [['dog', 'Щенок'], ['cat', 'Котёнок']])}
-    <div class="steps" style="--sc:#007aff">${PETS.vacc[k].map(s => `<div class="step"><div><b>${esc(s[0])}</b><p>${esc(s[1])}</p></div></div>`).join('')}</div>
-    <p class="foot">${esc(PETS.vacc.note)}</p>` };
-  },
-  urgent() { return { title: 'Срочно к врачу', backLabel: 'Питомцы', html: `<p class="lsub">С этими симптомами не ждите до утра — ищите круглосуточную ветклинику.</p><div class="list">${PETS.urgent.map(u => `<div class="row"><span class="nox">!</span><div class="rt"><small class="ink">${esc(u)}</small></div></div>`).join('')}</div>` }; },
-  plants() { return { title: 'Ядовитые растения', backLabel: 'Питомцы', html: `<div class="myth no"><b>Лилии</b><p>Смертельно опасны для кошек — даже пыльца и вода из вазы. Не держите их дома, если есть кошка.</p></div><div class="list">${PLANTS.list.filter(p => p.pet).map(p => `<button class="row" data-go="plants/info/${p.id}"><div class="rt"><b>${esc(p.n)}</b><small>${esc(p.pet)}</small></div>${chev}</button>`).join('')}</div>` }; },
-  age() {
-    const y = UI.ageY, cat = UI.age === 'cat';
-    const h = cat ? (y <= 1 ? 15 * y : y <= 2 ? 15 + 9 * (y - 1) : 24 + 4 * (y - 2)) : (y < 1 ? 0 : Math.round(16 * Math.log(y) + 31));
-    return { title: 'Возраст питомца', backLabel: 'Питомцы', html: `${segUI('age', [['cat', 'Кошка'], ['dog', 'Собака']])}
-    <div class="card center"><div class="step-in" style="justify-content:center"><button data-act="agey" data-d="-1">−</button><b style="min-width:90px;font-size:20px">${y} ${plural(y, 'год', 'года', 'лет')}</b><button data-act="agey" data-d="1">+</button></div>
-    <p class="foot" style="margin:16px 0 0">по человеческим меркам примерно</p><div class="big" style="color:#af52de">${Math.round(h)} ${plural(Math.round(h), 'год', 'года', 'лет')}</div></div>
-    <div class="card mt txt">${cat ? 'Расчёт по таблице International Cat Care: первый год кошки ≈ 15 человеческих лет, второй ≈ +9, дальше ≈ +4 за каждый год.' : 'Расчёт по формуле из исследования «эпигенетических часов» собак (Wang и др., Cell Systems, 2020): 16 × ln(возраст) + 31. Формула получена на лабрадорах — для очень мелких и очень крупных пород это лишь ориентир.'}<br><br><b>«Умножить на 7» — миф:</b> в первый год животные взрослеют очень быстро, а потом медленнее.</div>` };
-  }
-};
-ACT.agey = b => { UI.ageY = Math.max(1, Math.min(25, UI.ageY + +b.dataset.d)); re(); };
-ACT.petadd = () => {
-  let type = 'cat';
-  sheet('Новый питомец', `<input class="field" id="pn" placeholder="Кличка" maxlength="30"><div class="seg mt" id="pt">${Object.entries(PETS.types).map(([k, v]) => `<button data-v="${k}" class="${k === 'cat' ? 'on' : ''}">${v}</button>`).join('')}</div><div class="list"><div class="row"><div class="rt"><b>Дата рождения</b><small>Можно примерно</small></div><input type="date" class="tin" id="pb"></div></div>`,
-    s => { $('#pt', s).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; type = b.dataset.v; s.querySelectorAll('#pt button').forEach(z => z.classList.toggle('on', z === b)); }; },
-    'Добавить', s => { const name = $('#pn', s).value.trim(); if (!name) { toast('Введите кличку'); return false; } ST.pets.push({ name, type, born: $('#pb', s).value || null, log: [] }); save(); toast('Добавлено: ' + name); re(); });
-};
-ACT.petev = b => { const p = ST.pets[+b.dataset.i]; (p.log = p.log || []).push({ t: b.dataset.t, d: dkey() }); p.log.sort((a, c) => a.d < c.d ? -1 : 1); save(); vib(10); toast('Отмечено: ' + PETS.events.find(x => x[0] === b.dataset.t)[1]); re(); };
-ACT.petevdel = b => { ST.pets[+b.dataset.i].log.splice(+b.dataset.j, 1); save(); re(); };
-ACT.petdel = b => { const i = +b.dataset.i; sheet('Удалить питомца?', `<p class="foot" style="margin:0 0 8px">«${esc(ST.pets[i].name)}» и вся история будут удалены.</p>`, null, 'Удалить', () => { ST.pets.splice(i, 1); save(); goBack(); }); };
-
 /* ======================= ПРАВА ПОКУПАТЕЛЯ ======================= */
 function rightsHome() {
   const store = UI.rshop === 'store', d0 = UI.rdate ? parseKey(UI.rdate) : new Date();
@@ -876,21 +810,21 @@ ACT.bexp = () => {
   try { const file = new File([blob], name, { type: 'application/json' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Копия «Знаю как»' }).catch(() => {}); return; } } catch (e) {}
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('Файл сохранён');
 };
-ACT.bwipe = () => sheet('Удалить всё?', '<p class="foot" style="margin:0 0 8px">Растения, дневник сна, питомцы, отметки — всё будет удалено с этого телефона. Отменить нельзя.</p>', null, 'Удалить', () => { localStorage.removeItem(KEY); location.hash = ''; location.reload(); });
+ACT.bwipe = () => sheet('Удалить всё?', '<p class="foot" style="margin:0 0 8px">Растения, дневник сна, отметки — всё будет удалено с этого телефона. Отменить нельзя.</p>', null, 'Удалить', () => { localStorage.removeItem(KEY); location.hash = ''; location.reload(); });
 
-const R2 = { aid: [AIDV, aidHome], offline: [OFFV, offHome], pets: [PETSV, petsHome], rights: [RIGHTSV, rightsHome], kitchen: [KITV, kitHome], safety: [SAFEV, safeHome], body: [BODYV, bodyHome] };
+const R2 = { aid: [AIDV, aidHome], offline: [OFFV, offHome], rights: [RIGHTSV, rightsHome], kitchen: [KITV, kitHome], safety: [SAFEV, safeHome], body: [BODYV, bodyHome] };
 
 function offWidget() {
   const r = ST.off.run, d = chDay(), k = ST.kit.filter(t => !t.rang);
-  if (k.length) return `<button class="wi" data-go="kitchen"><div class="chip" style="background:${APPS[7].c}">${ic('timer')}</div><div><b>${esc(k[0].n)}: ещё ${Math.max(1, Math.ceil((k[0].end - Date.now()) / 60000))} мин</b><small>Кухонный таймер${k.length > 1 ? ' · всего ' + k.length : ''}</small></div></button>`;
-  return `<button class="wi" data-go="${r ? 'offline/timer' : 'offline'}"><div class="chip" style="background:${APPS[4].c}">${ic('phone')}</div><div><b>${r ? 'Телефон отложен · осталось ' + Math.max(1, Math.ceil((r.end - Date.now()) / 60000)) + ' мин' : d ? 'Челлендж без телефона: день ' + d : 'Положи телефон на 30 минут'}</b><small>${d ? esc(OFF.challenge[d - 1]) : 'Таймер, челлендж на 30 дней и 100+ идей'}</small></div></button>`;
+  if (k.length) return `<button class="wi" data-go="kitchen"><div class="chip" style="background:${APPS.find(x => x.id === 'kitchen').c}">${ic('timer')}</div><div><b>${esc(k[0].n)}: ещё ${Math.max(1, Math.ceil((k[0].end - Date.now()) / 60000))} мин</b><small>Кухонный таймер${k.length > 1 ? ' · всего ' + k.length : ''}</small></div></button>`;
+  return `<button class="wi" data-go="${r ? 'offline/timer' : 'offline'}"><div class="chip" style="background:${APPS.find(x => x.id === 'offline').c}">${ic('phone')}</div><div><b>${r ? 'Телефон отложен · осталось ' + Math.max(1, Math.ceil((r.end - Date.now()) / 60000)) + ' мин' : d ? 'Челлендж без телефона: день ' + d : 'Положи телефон на 30 минут'}</b><small>${d ? esc(OFF.challenge[d - 1]) : 'Таймер, челлендж на 30 дней и 100+ идей'}</small></div></button>`;
 }
 
 /* ---------- старт ---------- */
 const want = decodeURIComponent((location.hash || '').slice(1));
 history.replaceState({ d: 1 }, '', '#home');
 go('home', false);
-if (want && want !== 'home' && /^(sleep|calm|plants|aid|offline|pets|rights|kitchen|safety|body|backup)(\/|$)/.test(want)) setTimeout(() => go(want), 50);
+if (want && want !== 'home' && /^(sleep|calm|plants|aid|offline|rights|kitchen|safety|body|backup)(\/|$)/.test(want)) setTimeout(() => go(want), 50);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden && stack.length === 1) refresh(stack[0]); });
 })();
