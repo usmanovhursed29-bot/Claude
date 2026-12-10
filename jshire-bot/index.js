@@ -414,6 +414,7 @@ async function setup(req, env, u) {
     const sec = rid(24); await env.KV.put('whsec', sec);
     const wh = await tg(env, 'setWebhook', { url: u.origin + '/tg', secret_token: sec, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
     await tg(env, 'setMyCommands', { commands: [{ command: 'start', description: 'Главное меню' }, { command: 'book', description: 'Записаться' }, { command: 'prices', description: 'Цены' }, { command: 'my', description: 'Мои записи' }, { command: 'contacts', description: 'Адрес и контакты' }] });
+    await tg(env, 'setChatMenuButton', { menu_button: { type: 'commands' } });
     await tg(env, 'setMyDescription', { description: 'Онлайн-запись в Julia Shire Beauty Studio: окрашивание, блонд «под ключ», кератин. Выберите услугу и удобное время — мы напомним о визите.' });
     await tg(env, 'setMyShortDescription', { short_description: 'Запись в Julia Shire Beauty Studio · Москва, Челюскинская, 9' });
     let code = await env.KV.get('admincode'); if (!code) { code = rid(6).toUpperCase(); await env.KV.put('admincode', code); }
