@@ -9,3 +9,6 @@ SETUP_KEY = "tovar_setup_5591"
 [[kv_namespaces]]
 binding = "KV"
 id = "4c3b05c4a86d492d8ae625177db72b25"
+
+[triggers]
+crons = ["*/30 * * * *"]
