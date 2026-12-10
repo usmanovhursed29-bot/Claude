@@ -353,6 +353,11 @@ async function onUpdate(up, env) {
   }
   if (m.text?.startsWith("/luck")) return luckCommand(env, m);
   if (m.text?.startsWith("/coins")) return coinsCommand(env, m);
+  // ---- учёт поставщиков (только для владельца) ----
+  if (m.text && isAdmin(env, m.from.id)) {
+    const r = await supplierHandle(env, m);
+    if (r) return r;
+  }
   if (m.text?.startsWith("/paysupport")) return tg(env, "sendMessage", { chat_id: m.chat.id, text: "Вопросы по оплате звёздами: напишите сюда, что купили и когда. Ответим в течение дня." });
   if (m.text?.startsWith("/terms")) return tg(env, "sendMessage", { chat_id: m.chat.id, text: "Играем только на StarCoin (SC) — игровую валюту: её дают каждый день, купить или вывести её нельзя. Звёзды Telegram тратятся только на оформление." });
   return tg(env, "sendMessage", { chat_id: m.chat.id, text: "💎 StarRace — Мины, Ракетка, Монетка, Кубик, Сундуки и колесо 50/50 на StarCoin.\n\n500 SC на старт и 100 SC каждый день, рейтинг недели.", reply_markup: { inline_keyboard: [[{ text: "🎮 Играть", web_app: { url: env.GAME_URL } }]] } });
@@ -361,6 +366,69 @@ async function onUpdate(up, env) {
 const SETUP_PAGE = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Подключение бота</title>
 <style>body{font:16px system-ui;background:#181c2e;color:#f2f3fa;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}form{display:grid;gap:12px;max-width:420px;width:100%}input,button{font:inherit;padding:14px;border-radius:12px;border:0}button{background:#5a6bff;color:#fff;font-weight:700}p{color:#8e96b8}</style>
 <form method="post"><h2>Подключить бота к игре</h2><p>Вставьте токен от @BotFather. Он сохранится только на сервере игры.</p><input name="token" placeholder="123456:ABC..." autocomplete="off" required><button>Подключить</button></form>`;
+
+
+// ===== Учёт поставщиков (приватный, для владельца StarRace) =====
+const supNorm = (x) => String(x || "").trim().toLowerCase().replace(/\s+/g, " ");
+async function supGet(env) { try { return JSON.parse((await env.KV.get("tovar_db")) || "{}") || {}; } catch { return {}; } }
+async function supPut(env, db) { await env.KV.put("tovar_db", JSON.stringify(db)); }
+function supParse(text) {
+  const out = [];
+  for (const line of text.split("\n")) {
+    const mm = line.match(/^(.+?)\s*[=:\u2014\u2013]\s*(.+?)\s*$/);
+    if (mm && mm[1].trim() && mm[2].trim()) out.push({ name: mm[1].trim(), supplier: mm[2].trim() });
+  }
+  return out;
+}
+function supSearch(db, q) {
+  const nq = supNorm(q); if (!nq) return [];
+  const rows = Object.values(db);
+  const exact = rows.filter((r) => supNorm(r.name) === nq); if (exact.length) return exact;
+  const starts = rows.filter((r) => supNorm(r.name).startsWith(nq));
+  const contains = rows.filter((r) => supNorm(r.name).includes(nq) && !supNorm(r.name).startsWith(nq));
+  const inq = rows.filter((r) => nq.includes(supNorm(r.name)) && supNorm(r.name) !== nq);
+  const seen = new Set();
+  return [...starts, ...contains, ...inq].filter((r) => !seen.has(r.name) && seen.add(r.name));
+}
+async function supplierHandle(env, m) {
+  const t = m.text.trim();
+  const say = (text) => tg(env, "sendMessage", { chat_id: m.chat.id, text });
+  if (/^\/tovary\b/i.test(t)) {
+    const rows = Object.values(await supGet(env));
+    if (!rows.length) return say("Пока пусто. Добавь: Товар = Поставщик");
+    rows.sort((a, b) => a.name.localeCompare(b.name, "ru"));
+    return say("📦 Все товары:\n\n" + rows.map((r) => `• ${r.name} — ${r.supplier}`).join("\n"));
+  }
+  if (/^\/postav/i.test(t)) {
+    const by = {}; for (const r of Object.values(await supGet(env))) (by[r.supplier] = by[r.supplier] || []).push(r.name);
+    const keys = Object.keys(by).sort((a, b) => a.localeCompare(b, "ru"));
+    if (!keys.length) return say("Поставщиков пока нет.");
+    return say("🏷 По поставщикам:\n\n" + keys.map((k) => `${k} (${by[k].length}):\n` + by[k].sort((a,b)=>a.localeCompare(b,"ru")).map((n) => `   • ${n}`).join("\n")).join("\n\n"));
+  }
+  if (/^\/udtovar\b/i.test(t)) {
+    const name = t.replace(/^\/udtovar\b/i, "").trim();
+    if (!name) return say("Напиши: /udtovar Название товара");
+    const db = await supGet(env), k = supNorm(name);
+    if (db[k]) { const sup = db[k].supplier; delete db[k]; await supPut(env, db); return say(`🗑 Удалил: ${name} (был у ${sup})`); }
+    return say(`Не нашёл «${name}».`);
+  }
+  if (/^\/tovar\b/i.test(t) || t === "📦 Поставщики") {
+    return say("📦 Учёт поставщиков:\n\n• Напиши название товара — отвечу, от кого он.\n• Добавить: Товар = Поставщик (можно много строк)\n• /tovary — все товары\n• /postavshiki — по поставщикам\n• /udtovar Название — удалить");
+  }
+  const adds = supParse(t);
+  if (adds.length) {
+    const db = await supGet(env); let a = 0, u = 0;
+    for (const x of adds) { const k = supNorm(x.name); if (db[k]) u++; else a++; db[k] = { name: x.name, supplier: x.supplier }; }
+    await supPut(env, db);
+    return say(`✅ Добавлено: ${a}${u ? `, обновлено: ${u}` : ""}. Всего: ${Object.keys(db).length}.`);
+  }
+  if (t.startsWith("/")) return null; // прочие команды (игра) — не наши
+  // обычный текст от владельца = поиск товара
+  const found = supSearch(await supGet(env), t);
+  if (!found.length) return say(`🔎 «${t}» — не нашёл.\nДобавить: ${t} = Поставщик`);
+  if (found.length === 1) return say(`🔎 ${found[0].name}\nПоставщик: ${found[0].supplier}`);
+  return say(`🔎 Нашёл ${found.length}:\n\n` + found.slice(0, 20).map((r) => `• ${r.name} — ${r.supplier}`).join("\n"));
+}
 
 export default {
   async fetch(request, env, ctx) {
