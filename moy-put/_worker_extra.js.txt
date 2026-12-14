@@ -1,10 +1,10 @@
-function EXTRA(req,u){if(u.pathname!=='/ics')return null;
+function EXTRA(req,u){if(!u.pathname.startsWith('/ics'))return null;
 let items=[];try{const s=(u.searchParams.get('p')||'').replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'==='.slice((s.length+3)%4));items=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))))}catch(e){items=[]}
 if(!Array.isArray(items)||!items.length)return new Response('Нет напоминаний',{status:400,headers:{'content-type':'text/plain; charset=utf-8'}});
 const esc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
 const DN=['MO','TU','WE','TH','FR','SA','SU'];const now=new Date(),stamp=now.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
 const msk=new Date(now.getTime()+3*3600e3),d0=msk.toISOString().slice(0,10).replace(/-/g,'');
-const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Put 2028//RU','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Мой план'];
+const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Put 2028//RU','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Мой план','REFRESH-INTERVAL;VALUE=DURATION:P1D','X-PUBLISHED-TTL:P1D'];
 for(const it of items.slice(0,40)){const t=String(it[0]||'Дело').slice(0,90),h=/^\d\d:\d\d$/.test(it[1])?it[1]:'09:00',m=String(it[2]||'1111111').slice(0,7),days=DN.filter((_,i)=>m[i]==='1');if(!days.length)continue;
 L.push('BEGIN:VEVENT','UID:'+crypto.randomUUID()+'@put-2028','DTSTAMP:'+stamp,'DTSTART:'+d0+'T'+h.replace(':','')+'00','DURATION:PT15M','RRULE:FREQ=WEEKLY;BYDAY='+days.join(','),'SUMMARY:'+esc(t),'DESCRIPTION:'+esc(u.origin),'URL:'+u.origin,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc(t),'TRIGGER:PT0M','END:VALARM','END:VEVENT')}
 L.push('END:VCALENDAR');

@@ -356,8 +356,11 @@ function habSheet(id){const h=S.habits.find(x=>x.id===id)||{name:'',mini:'',days
 function remindSheet(){const R=S.plan.filter(p=>p.rem);openSheet(`<div class="row sp"><h2 style="margin:0">Напоминания</h2><button class="x" data-act="close" aria-label="Закрыть">×</button></div>
  <p class="sub">Приложение добавит ${R.length} повторяющихся напоминаний в календарь телефона. Телефон будет присылать уведомление в нужное время, даже когда приложение закрыто.</p>
  <div class="list" style="margin-top:8px">${R.sort((a,b)=>a.t.localeCompare(b.t)).map(p=>`<div class="li"><b style="width:48px">${p.t}</b><span class="tt">${esc(p.title)}<small>${p.days===ALL?'каждый день':WD.filter((_,i)=>p.days[i]==='1').join(', ')}</small></span></div>`).join('')}</div>
- <button class="btn w" style="margin-top:14px" data-act="icsGo">Добавить в календарь</button>
- <div class="tip">На iPhone откроется окно календаря — нажмите «Добавить все». Если меняете план, сначала удалите старые напоминания в календаре (календарь «Мой план»), потом добавьте заново.</div>`)}
+ <button class="btn w" style="margin-top:14px" data-act="icsSub">📅 Подписаться в календаре</button>
+ <div class="tip"><b>Как на iPhone:</b><br>1. Нажмите кнопку выше → «Подписаться».<br>2. На следующем экране <b>выключите «Удалить уведомления»</b> (иначе не будет звука) → «Добавить».<br>3. Готово: напоминания появятся в календаре «Мой план».</div>
+ <button class="btn gh w" style="margin-top:12px" data-act="icsGo">Не получилось? Скачать файл календаря</button>
+ <button class="btn gh w" style="margin-top:8px" data-act="icsCopy">Скопировать ссылку</button>
+ <p class="sub" style="margin-top:10px">Если открыли приложение с экрана «Домой» и ничего не происходит — нажмите «Скопировать ссылку», вставьте её в Safari и откройте. Когда меняете план, удалите старый календарь «Мой план» и подпишитесь заново.</p>`)}
 
 /* ---------- действия ---------- */
 const A={};
@@ -385,8 +388,10 @@ A.planAdd=()=>{collectPlan();S.plan.push({id:rid(),t:'12:00',title:'Новое �
 A.planDel=b=>{collectPlan();S.plan=S.plan.filter(p=>p.id!==b.dataset.id);planSheet()};
 function collectPlan(){$$('#pl [data-pid]').forEach(c=>{const p=S.plan.find(x=>x.id===c.dataset.pid);if(!p)return;p.t=c.querySelector('[data-f=t]').value||p.t;p.title=c.querySelector('[data-f=title]').value.trim()||p.title;p.days=readDays(c);p.rem=c.querySelector('[data-f=rem]').classList.contains('on')})}
 A.planSave=()=>{collectPlan();save();closeSheet();render();toast('План сохранён. Обновите напоминания в календаре')};
-A.icsGo=()=>{const items=S.plan.filter(p=>p.rem).map(p=>[p.title,p.t,p.days]);const s=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(items)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
- const url=location.origin+'/ics?p='+s;const a=document.createElement('a');a.href=url;if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+function icsPath(){const items=S.plan.filter(p=>p.rem).map(p=>[p.title,p.t,p.days]);const s=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(items)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return location.host+'/ics/moy-plan.ics?p='+s}
+A.icsSub=()=>{location.href='webcal://'+icsPath()};
+A.icsCopy=()=>{const u='https://'+icsPath();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Ссылка скопирована. Вставьте её в Safari')).catch(()=>prompt('Скопируйте ссылку:',u))};
+A.icsGo=()=>{const url='https://'+icsPath();const a=document.createElement('a');a.href=url;if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
 A.habEdit=b=>habSheet(b.dataset.id);
 A.habSave=b=>{const name=$('#hn').value.trim();if(!name){toast('Напишите название');return}const days=readDays($('#hd'));if(days==='0000000'){toast('Выберите хотя бы один день');return}
  const id=b.dataset.id;if(id){const h=S.habits.find(x=>x.id===id);Object.assign(h,{name,mini:$('#hm').value.trim(),days})}else S.habits.push({id:rid(),name,mini:$('#hm').value.trim(),days});save();closeSheet();render()};
