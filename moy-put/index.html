@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Мой путь</title>
+<meta name="theme-color" content="#101412">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Мой путь">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="icon" href="/icon-192.png">
+<style>
+:root{--bg:#f3f4f1;--card:#fff;--card2:#eceee9;--ink:#141a16;--mute:#6b736d;--line:#dfe3dc;--acc:#1f8a55;--acc2:#e7f4ec;--gold:#c99a2e;--red:#c8463a;--blue:#2f6fb3;--r:18px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1210;--card:#171d19;--card2:#1f2621;--ink:#eef2ee;--mute:#909a93;--line:#29312c;--acc:#3cc17a;--acc2:#183324;--gold:#e5b94e;--red:#ee6b5e;--blue:#6aa8ea;color-scheme:dark}}
+[hidden]{display:none!important}*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+main{max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:28px;line-height:1.1;margin:4px 0 2px;letter-spacing:-.02em}h2{font-size:19px;margin:0 0 10px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:14px}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}.grow{flex:1}
+.btn{appearance:none;border:0;background:var(--acc);color:#fff;font-weight:700;border-radius:14px;padding:12px 16px;min-height:46px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s}
+.btn:active{transform:scale(.97)}.btn.gh{background:var(--card2);color:var(--ink)}.btn.sm{min-height:36px;padding:7px 12px;font-size:14px;border-radius:11px}.btn.w{width:100%}.btn.red{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+.btn:focus-visible,.chk:focus-visible,.tab:focus-visible,.pill:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .4s}
+.big{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.st{background:var(--card2);border-radius:14px;padding:12px}.st b{display:block;font-size:20px;letter-spacing:-.01em}.st small{color:var(--mute);font-size:13px}
+.st.good b{color:var(--acc)}.st.bad b{color:var(--red)}
+.tl{display:grid;gap:2px}.ti{display:flex;align-items:center;gap:12px;padding:10px 4px;border-radius:12px}.ti.now{background:var(--acc2)}
+.ti time{font-variant-numeric:tabular-nums;font-weight:700;width:48px;color:var(--mute);font-size:15px}.ti.now time{color:var(--acc)}
+.ti .tt{flex:1}.ti.done .tt{text-decoration:line-through;color:var(--mute)}
+.chk{appearance:none;flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;padding:0}
+.chk.on{background:var(--acc);border-color:var(--acc)}.chk.on::after{content:"";width:11px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.hb{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.hb:first-of-type{border-top:0}
+.hb .tt{flex:1}.hb small{display:block;color:var(--mute);font-size:13px}
+.fire{font-size:13px;font-weight:700;color:var(--gold);white-space:nowrap}
+.nam{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 8px}
+.pill{appearance:none;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 2px;font-size:13px;font-weight:700;cursor:pointer;min-height:44px}
+.pill.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.dots{display:flex;gap:3px;margin-top:6px}.dots i{width:8px;height:8px;border-radius:3px;background:var(--card2)}.dots i.on{background:var(--acc)}.dots i.off{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.list .li{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.list .li:first-child{border-top:0}
+.li .tt{flex:1}.li small{display:block;color:var(--mute);font-size:13px}.amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.amt.p{color:var(--acc)}.amt.m{color:var(--red)}
+.x{appearance:none;border:0;background:transparent;color:var(--mute);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:18px;flex:none}
+.tip{background:var(--acc2);border-radius:14px;padding:12px 14px;font-size:14px;margin-top:10px}.tip.warn{background:color-mix(in srgb,var(--red) 14%,transparent)}
+label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:12px 0 6px}
+input,select,textarea{width:100%;background:var(--card2);border:1.5px solid transparent;border-radius:12px;padding:12px;font-size:16px}input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc)}
+textarea{min-height:70px;resize:vertical}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.days{display:flex;gap:5px}.days button{appearance:none;flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 0;font-size:13px;font-weight:700;cursor:pointer}.days button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tab{appearance:none;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--mute);padding:6px 0;cursor:pointer;border-radius:12px}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tab.on{color:var(--acc)}
+.dlg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:min(640px,100%);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92svh;overflow:auto;animation:up .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:60;max-width:90vw;text-align:center}
+.area{border-top:1px solid var(--line)}.area:first-of-type{border-top:0}
+.area>button{appearance:none;width:100%;border:0;background:transparent;display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;text-align:left}
+.area .dot{width:12px;height:12px;border-radius:4px;flex:none}.area .bar{width:70px;height:7px}
+.goal{background:linear-gradient(135deg,#17251d,#1f3a2a);color:#f4efe1;border:0}.goal .sub{color:#c4d1c7}.goal .bar{background:rgba(255,255,255,.14)}.goal .bar i{background:var(--gold)}
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;gap:3px}.seg button{appearance:none;flex:1;border:0;background:transparent;border-radius:9px;padding:8px 4px;font-weight:700;font-size:14px;cursor:pointer;color:var(--mute)}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.msgs{display:flex;flex-direction:column;gap:10px;margin-top:12px}.msg{max-width:88%;padding:10px 13px;border-radius:16px;white-space:pre-wrap;font-size:15px;line-height:1.45}
+.msg.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:5px}.msg.a{align-self:flex-start;background:var(--card2);border-bottom-left-radius:5px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.role{appearance:none;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px;text-align:left;cursor:pointer}.role b{display:block;font-size:15px}.role small{color:var(--mute);font-size:12px}.role.on{border-color:var(--acc);background:var(--acc2)}
+.qs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding-bottom:2px}.qs::-webkit-scrollbar{display:none}.qs button{appearance:none;flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-size:13px;cursor:pointer}
+.wd{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.wd:first-child{border-top:0}.wd b{font-size:16px}.wd .tt{flex:1}.wd small{display:block;color:var(--mute);font-size:14px}.wd .n{color:var(--mute);font-size:12px;width:34px;font-variant-numeric:tabular-nums}
+.say{appearance:none;border:0;background:var(--card2);width:36px;height:36px;border-radius:10px;cursor:pointer;flex:none}
+.env{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.env:first-child{border-top:0}.env .tt{flex:1}.env input{width:64px;padding:8px;text-align:center}
+.typing{color:var(--mute);font-size:14px;align-self:flex-start}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="app"></main>
+<nav class="tabs" aria-label="Разделы">
+<button class="tab" data-go="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Сегодня</button>
+<button class="tab" data-go="habits"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Привычки</button>
+<button class="tab" data-go="avito"><svg viewBox="0 0 24 24"><path d="M3 7h18l-2 12H5z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg>Авито</button>
+<button class="tab" data-go="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2M3 10h18"/></svg>Деньги</button>
+<button class="tab" data-go="ai"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9l-4.2 1.6L12 15l-1.8-4.4L6 9l4.2-1.4z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg>ИИ</button>
+<button class="tab" data-go="goal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Цель</button>
+</nav>
+<div class="dlg" id="dlg" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<script src="/words.js"></script>
+<script>
+(()=>{"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=()=>Math.random().toString(36).slice(2,10);
+const pad=n=>String(n).padStart(2,'0');
+const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dk(new Date());
+const addD=(k,n)=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return dk(d)};
+const wd=k=>(new Date(k+'T12:00:00').getDay()+6)%7; /* 0=пн */
+const rub=n=>(Math.round(n)||0).toLocaleString('ru-RU').replace(/,/g,' ')+' ₽';
+const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WD=['пн','вт','ср','чт','пт','сб','вс'],WDF=['понедельник','вторник','среда','четверг','пятница','суббота','воскресенье'];
+const fdate=k=>{const d=new Date(k+'T12:00:00');return d.getDate()+' '+MON[d.getMonth()]};
+const mkey=k=>k.slice(0,7);
+const ALL='1111111';
+const NAMAZ=['Фаджр','Зухр','Аср','Магриб','Иша'];
+const SURAS=[[1,'аль-Фатиха',7],[67,'аль-Мульк',30],[36,'Йа Син',83],[55,'ар-Рахман',78],[56,'аль-Вакиа',96],[78,'ан-Наба',40],[79,'ан-Назиат',46],[80,'Абаса',42],[81,'ат-Таквир',29],[82,'аль-Инфитар',19],[83,'аль-Мутаффифин',36],[84,'аль-Иншикак',25],[85,'аль-Бурудж',22],[86,'ат-Тарик',17],[87,'аль-Аля',19],[88,'аль-Гашия',26],[89,'аль-Фаджр',30],[90,'аль-Балад',20],[91,'аш-Шамс',15],[92,'аль-Лейль',21],[93,'ад-Духа',11],[94,'аш-Шарх',8],[95,'ат-Тин',8],[96,'аль-Алак',19],[97,'аль-Кадр',5],[98,'аль-Баййина',8],[99,'аз-Зальзаля',8],[100,'аль-Адийат',11],[101,'аль-Кариа',11],[102,'ат-Такасур',8],[103,'аль-Аср',3],[104,'аль-Хумаза',9],[105,'аль-Филь',5],[106,'Курайш',4],[107,'аль-Маун',7],[108,'аль-Каусар',3],[109,'аль-Кафирун',6],[110,'ан-Наср',3],[111,'аль-Масад',5],[112,'аль-Ихлас',4],[113,'аль-Фаляк',5],[114,'ан-Нас',6]];
+const W=window.WORDS||[];
+const AI_URL='https://put-ai.usmanovhursed747.workers.dev/chat';
+const ENV=[['sadaka','Садака','🤲'],['car','На машину','🚗'],['safe','Подушка безопасности','🛟'],['inv','Инвестиции (халяль)','📈'],['need','Обязательные: жильё, еда, связь','🏠'],['pocket','Карманные — трать без вины','😎']];
+const RL={director:['Директор','главный, видит всё','Что мне сегодня важнее всего сделать?'],buh:['Бухгалтер','деньги и накопления','Распредели мой доход за этот месяц'],food:['Питание','БЖУ и дешёвое меню','Составь дешёвое меню на сегодня под мою норму'],disc:['Дисциплина','привычки и режим','Как не сорваться и не бросить?']};
+const QS={director:['Что мне сегодня важнее всего?','Успеваю ли я к машине?','План на неделю','Как выйти на 10 продаж в день?'],buh:['Распредели доход за месяц','Сколько можно тратить на себя?','Сколько отдавать на садака?','Куда инвестировать халяльно?'],food:['Меню на сегодня','Я уже съел завтрак, что дальше?','Список продуктов на неделю до 2000 ₽','Что есть до и после зала?'],disc:['Как не пропускать зал?','Я сорвался, что делать?','Как вставать на Фаджр?','Как меньше сидеть в телефоне?']};
+const AREAS=[
+ ['Доход','200 000 ₽ в месяц','#2e9e5f',['Считать продажи и прибыль каждый день','Продажа в рекламе не дороже 400 ₽','Вещи без чужих брендов','30 отзывов: записка + просьба','2–3 новых поставщика','Средняя наценка 1 500 ₽','Ответ клиенту за 5 минут','3 → 5 → 10 продаж в день']],
+ ['Накопления','85 000 ₽ в месяц','#4f62c4',['Отдельный счёт на машину','40% прибыли сразу на счёт','Записывать все расходы','Без кредитов и рассрочек','Запас на 3 месяца','Таблица «накоплено / осталось»','Итог месяца','Машина только за свои']],
+ ['Вера','','#b8862a',['5 намазов вовремя','Коран: 1 страница в день','Джума в мечети','1 новая сура в месяц','Таджвид: 1 урок в неделю','Утренние и вечерние азкары','Друзья, которые молятся','Садака с каждого дохода']],
+ ['Тело','','#cf4b3e',['Зал пн, ср, пт','Белок каждый день','Сон 7–8 ч, лечь до 23:30','8 000 шагов','Меньше сладкого и фастфуда','Фото и замеры раз в месяц','Прогрессия весов','Форма к лету 2027']],
+ ['Английский','для жизни в США','#2f7fc1',['ChatGPT: 5+ минут разговора','10 слов в день','Сериалы с англ. субтитрами','Описывать день вслух','Созвон с носителем раз в неделю','Фразы: работа, аренда, врач','Тест уровня раз в 3 месяца','B1 к 2027 · B2 к 2028']],
+ ['Своя квартира','','#8a4cb3',['Аренда не больше 30% дохода','Копить на залог','Рядом мечеть и зал','Список вещей для дома','Уборка 10 минут в день','Готовить самому','Договор аренды','Переезд при доходе 150 000+']],
+ ['Дисциплина','и режим','#7b8c25',['Подъём на Фаджр','Вечером — главное дело на завтра','Телефон ночью в другой комнате','Дневник: 3 строки','Концентрация «День N»','Не пропускать 2 раза подряд','Обзор недели в воскресенье','Соцсети не больше 1 часа']],
+ ['Права и машина','','#1a9184',['Автошкола весной 2027','Теория 20 минут в день','Экзамен летом 2027','Практика с опытным водителем','Выбрать модель до 2 млн','Деньги на страховку и ТО','Проверка: эксперт и VIN','Покупка до 31.12.2028']]
+];
+function defaults(){return{
+ v:1,
+ since:dk(new Date()),
+ habits:[
+  {id:'quran',name:'Коран — 1 страница',mini:'хотя бы 1 аят',days:ALL},
+  {id:'gym',name:'Зал',mini:'доехать и переодеться',days:'1010100'},
+  {id:'eng',name:'Английский с ChatGPT',mini:'5 минут разговора',days:ALL},
+  {id:'steps',name:'8 000 шагов',mini:'прогулка 15 минут',days:ALL},
+  {id:'avito',name:'Записать продажи и расходы Авито',mini:'одной строкой',days:ALL},
+  {id:'diary',name:'Дневник',mini:'3 строки вечером',days:ALL},
+  {id:'sleep',name:'Лёг до 23:30, телефон вне кровати',mini:'',days:ALL}
+ ],
+ namazOn:true,
+ hlog:{},
+ plan:[
+  {id:rid(),t:'06:30',title:'Подъём · Фаджр · Коран',days:ALL,rem:false},
+  {id:rid(),t:'08:00',title:'Английский с ChatGPT, 5–10 минут',days:ALL,rem:true},
+  {id:rid(),t:'09:30',title:'Пополнить баланс Авито',days:ALL,rem:true},
+  {id:rid(),t:'10:00',title:'Авито: ответить всем, 2 новых объявления',days:ALL,rem:true},
+  {id:rid(),t:'13:00',title:'Обед · Зухр',days:ALL,rem:false},
+  {id:rid(),t:'14:00',title:'Поставщики: новые товары без брендов',days:'1111100',rem:true},
+  {id:rid(),t:'18:30',title:'Зал',days:'1010100',rem:true},
+  {id:rid(),t:'21:00',title:'Итоги Авито: продажи и расходы в приложение',days:ALL,rem:true},
+  {id:rid(),t:'22:30',title:'Дневник · главное дело на завтра',days:ALL,rem:true},
+  {id:rid(),t:'23:15',title:'Телефон в другую комнату, сон',days:ALL,rem:true}
+ ],
+ pdone:{},
+ avito:{sales:[],ads:[],days:{},goal:200000,ppv:3,topup:600,lastBuy:3500,lastSell:4790},
+ ops:[],
+ car:{goal:2000000,by:'2028-12-31'},
+ mand:{},
+ journal:{},
+ split:{sadaka:5,car:40,safe:10,inv:5,need:30,pocket:10},
+ profile:{age:'',height:'',weight:'',goal:'form'},
+ sura:{n:78},
+ words:{},wlog:{},wDaily:10,
+ chat:{director:[],buh:[],food:[],disc:[]}
+}}
+const KEY='put2028:v1';let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||S.v!==1)S=defaults();else{const D=defaults();for(const k in D)if(S[k]===undefined)S[k]=D[k];if(!S.since)S.since=today();for(const k in D.avito)if(S.avito[k]===undefined)S.avito[k]=D.avito[k]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Не удалось сохранить: память телефона заполнена')}};
+let toastT;function toast(t){let el=$('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2400)}
+function vib(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+
+/* ---------- расчёты ---------- */
+const hOn=(k,id)=>!!(S.hlog[k]&&S.hlog[k][id]);
+const dueOn=(h,k)=>(h.days||ALL)[wd(k)]==='1';
+function streak(id,days){let k=today(),n=0;if(!hOn(k,id))k=addD(k,-1);for(let i=0;i<1000;i++){const h=S.habits.find(x=>x.id===id);const due=days?days[wd(k)]==='1':(h?dueOn(h,k):true);if(due){if(hOn(k,id))n++;else break}k=addD(k,-1)}return n}
+function missedTwice(h){let k=addD(today(),-1),miss=0,seen=0;for(let i=0;i<14&&seen<2;i++){if(k<S.since)return false;if(dueOn(h,k)){seen++;if(!hOn(k,h.id))miss++}k=addD(k,-1)}return seen===2&&miss===2}
+function avitoMonth(m){const A=S.avito,sales=A.sales.filter(s=>mkey(s.d)===m),ads=A.ads.filter(a=>mkey(a.d)===m);
+ const gross=sales.reduce((s,x)=>s+(x.sell-x.buy),0),ad=ads.reduce((s,x)=>s+x.amt,0),rev=sales.reduce((s,x)=>s+x.sell,0);
+ return{n:sales.length,gross,ad,net:gross-ad,rev,avg:sales.length?gross/sales.length:0,cps:sales.length?ad/sales.length:0}}
+function avitoDay(k){const sales=S.avito.sales.filter(s=>s.d===k),ad=S.avito.ads.filter(a=>a.d===k).reduce((s,x)=>s+x.amt,0),gross=sales.reduce((s,x)=>s+(x.sell-x.buy),0);return{n:sales.length,gross,ad,net:gross-ad}}
+function moneyMonth(m){const o=S.ops.filter(x=>mkey(x.d)===m);const sum=t=>o.filter(x=>x.type===t).reduce((s,x)=>s+x.amt,0);const av=avitoMonth(m);return{inc:sum('in'),out:sum('out'),save:sum('save'),av:av.net}}
+const savedTotal=()=>S.ops.filter(x=>x.type==='save').reduce((s,x)=>s+x.amt,0)-S.ops.filter(x=>x.type==='unsave').reduce((s,x)=>s+x.amt,0);
+function carInfo(){const left=Math.max(0,S.car.goal-savedTotal());const end=new Date(S.car.by+'T23:59:59'),now=new Date();const days=Math.max(0,Math.ceil((end-now)/864e5));const months=Math.max(1,(end.getFullYear()-now.getFullYear())*12+end.getMonth()-now.getMonth());return{saved:savedTotal(),left,days,months,perMonth:left/months,pct:Math.min(100,savedTotal()/S.car.goal*100)}}
+
+function suraToday(){const s=SURAS.find(x=>x[0]===S.sura.n)||SURAS[0];const d=new Date(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),day=d.getDate();
+ const per=Math.ceil(s[2]/dim);const from=(day-1)*per+1,to=Math.min(day*per,s[2]);return{s,per,from,to,done:from>s[2],dim}}
+function macros(){const P=S.profile,a=num(P.age),h=num(P.height),w=num(P.weight);if(!a||!h||!w)return null;
+ const bmr=10*w+6.25*h-5*a+5,tdee=bmr*1.55,k=P.goal==='cut'?0.85:P.goal==='bulk'?1.1:1;const kcal=Math.round(tdee*k/10)*10;
+ const pr=Math.round(w*2),fat=Math.round(w*0.9),carb=Math.max(0,Math.round((kcal-pr*4-fat*9)/4));return{kcal,pr,fat,carb}}
+const wLearned=()=>Object.keys(S.words).length;
+function wordsToday(){const L=[];for(let i=0;i<W.length&&L.length<S.wDaily;i++)if(!S.words[i]||S.words[i]===today())L.push(i);return L}
+function aiCtx(){const k=today(),m=mkey(k),M=avitoMonth(m),MM=moneyMonth(m),c=carInfo(),mc=macros(),st=suraToday();
+ const hs=S.habits.map(h=>`${h.name}: серия ${streak(h.id)} дн., сегодня ${hOn(k,h.id)?'сделал':'нет'}`).join('; ');
+ const nm=S.namazOn?NAMAZ.map((n,i)=>n+(hOn(k,'nm'+i)?' ✓':' —')).join(', '):'не отмечает';
+ const plan=S.plan.filter(p=>p.days[wd(k)]==='1').map(p=>p.t+' '+p.title+((S.pdone[k]||{})[p.id]?' ✓':'')).join('; ');
+ const inc=MM.inc+MM.av;const env=ENV.map(e=>`${e[1]} ${S.split[e[0]]}% = ${rub(inc*S.split[e[0]]/100)}`).join('; ');
+ const J=S.journal[k]||{};const mand=AREAS.map((a,i)=>a[0]+' '+a[3].filter((_,j)=>S.mand[i+'-'+j]).length+'/8').join(', ');
+ return [`Дата: ${k} (${WDF[wd(k)]})`,`Авито за месяц: продаж ${M.n} (${(M.n/new Date().getDate()).toFixed(1)} в день), наценка ${rub(M.gross)}, реклама ${rub(M.ad)}, чистыми ${rub(M.net)}, реклама на 1 продажу ${M.n?rub(M.cps):'—'}, средняя наценка ${M.n?rub(M.avg):'—'}. Сегодня продаж ${avitoDay(k).n}. Цель ${rub(S.avito.goal)}/мес.`,
+ `Деньги за месяц: доход ${rub(inc)} (из них Авито ${rub(MM.av)}), расходы ${rub(MM.out)}, отложено на машину ${rub(MM.save)}.`,`Конверты (от дохода месяца): ${env}.`,
+ `Машина: накоплено ${rub(c.saved)} из ${rub(S.car.goal)}, нужно ${rub(c.perMonth)}/мес, осталось дней ${c.days}.`,
+ `Привычки: ${hs}. Намаз сегодня: ${nm}.`,`План сегодня: ${plan||'нет'}.`,
+ `Английский: выучено слов ${wLearned()} из ${W.length}, норма ${S.wDaily}/день. Сура: ${st.s[1]} (${st.s[2]} аятов), сегодня аяты ${st.done?'— сура пройдена':st.from+'–'+st.to}.`,
+ mc?`Тело: возраст ${S.profile.age}, рост ${S.profile.height}, вес ${S.profile.weight} кг, цель ${({cut:'похудеть',bulk:'набрать массу',form:'рельеф/форма'})[S.profile.goal]}. Норма: ${mc.kcal} ккал, белки ${mc.pr} г, жиры ${mc.fat} г, углеводы ${mc.carb} г.`:'Тело: рост/вес/возраст не заполнены.',
+ `Мандала: ${mand}.`,J.win||J.tomorrow?`Дневник сегодня: победа «${J.win||''}», завтра главное «${J.tomorrow||''}».`:''].filter(Boolean).join('\n')}
+
+/* ---------- экраны ---------- */
+let route='today',ui={avTab:'sale',moTab:'out',open:{}};
+const V={};
+function render(){const f=V[route]||V.today;$('#app').innerHTML=f();$$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.go===route));}
+function go(r){route=r;try{history.replaceState(null,'','#'+r)}catch(e){}render();scrollTo(0,0)}
+
+V.today=()=>{const k=today(),w=wd(k),c=carInfo(),hr=new Date().getHours();
+ const hello=hr<5?'Доброй ночи':hr<12?'Доброе утро':hr<18?'Добрый день':'Добрый вечер';
+ const items=S.plan.filter(p=>p.days[w]==='1').sort((a,b)=>a.t.localeCompare(b.t));
+ const nowM=new Date().getHours()*60+new Date().getMinutes();let nowId=null;
+ for(const p of items){const [h,m]=p.t.split(':').map(Number);if(h*60+m<=nowM)nowId=p.id}
+ const pd=S.pdone[k]||{};const doneN=items.filter(p=>pd[p.id]).length;
+ const hs=S.habits.filter(h=>dueOn(h,k));const hd=hs.filter(h=>hOn(k,h.id)).length+(S.namazOn?NAMAZ.filter((_,i)=>hOn(k,'nm'+i)).length:0);const hT=hs.length+(S.namazOn?5:0);
+ const ad=avitoDay(k),J=S.journal[k]||{};
+ return `<p class="sub">${WDF[w]}, ${fdate(k)}</p><h1>${hello}</h1>
+ <div class="card goal"><div class="row sp"><div><p class="sub">Цель: машина за ${rub(S.car.goal)}</p><div class="big">${rub(c.saved)}</div></div><div style="text-align:right"><b style="font-size:22px">${c.days}</b><p class="sub">дней до ${fdate(S.car.by)} ${S.car.by.slice(0,4)}</p></div></div>
+ <div class="bar" style="margin-top:12px"><i style="width:${c.pct.toFixed(1)}%"></i></div><p class="sub" style="margin-top:8px">Откладывать ${rub(c.perMonth)} в месяц · осталось ${rub(c.left)}</p></div>
+ <div class="card"><div class="row sp"><h2 style="margin:0">План на сегодня</h2><span class="sub">${doneN} из ${items.length}</span></div>
+ <div class="tl" style="margin-top:8px">${items.map(p=>`<div class="ti${p.id===nowId?' now':''}${pd[p.id]?' done':''}"><time>${p.t}</time><span class="tt">${esc(p.title)}${p.rem?'':' <span class="sub" title="без напоминания">·</span>'}</span><button class="chk${pd[p.id]?' on':''}" data-act="pdone" data-id="${p.id}" aria-label="Готово: ${esc(p.title)}"></button></div>`).join('')||'<p class="sub">На сегодня дел нет</p>'}</div>
+ <div class="row" style="margin-top:10px;gap:8px"><button class="btn gh sm grow" data-act="planEdit">Изменить план</button><button class="btn gh sm grow" data-act="remind">🔔 Напоминания</button></div></div>
+ <div class="card"><div class="row sp"><h2 style="margin:0">Привычки</h2><span class="sub">${hd} из ${hT}</span></div>
+ ${S.namazOn?`<label style="margin-top:10px">Намаз</label><div class="nam">${NAMAZ.map((n,i)=>`<button class="pill${hOn(k,'nm'+i)?' on':''}" data-act="hab" data-id="nm${i}" aria-pressed="${hOn(k,'nm'+i)}">${n}</button>`).join('')}</div>`:''}
+ ${hs.map(habRow).join('')}</div>
+ ${(()=>{const t=suraToday(),wt=wordsToday(),wl=wt.filter(i=>S.words[i]).length;return `<div class="card"><h2>Учёба на сегодня</h2>
+ <div class="hb"><div class="tt"><b>📖 ${esc(t.s[1])}</b><small>${t.done?'Сура пройдена — повторяйте и выберите новую':`Выучить ${t.from===t.to?'аят '+t.from:'аяты '+t.from+'–'+t.to} · ${t.per} в день, чтобы выучить за месяц`}</small></div><button class="chk${hOn(k,'sura')?' on':''}" data-act="hab" data-id="sura" aria-label="Аяты на сегодня выучены"></button></div>
+ <div class="hb"><div class="tt"><b>🇬🇧 Английские слова: ${wl} из ${wt.length}</b><small>Всего выучено ${wLearned()} из ${W.length}</small></div><button class="btn gh sm" data-go="words">Учить</button></div></div>`})()}
+ <div class="card"><div class="row sp"><h2 style="margin:0">Авито сегодня</h2><button class="btn gh sm" data-go="avito">Подробнее</button></div>
+ <div class="stats" style="margin-top:10px"><div class="st"><b>${ad.n}</b><small>продаж сегодня · цель 10</small></div><div class="st ${ad.net>=0?'good':'bad'}"><b>${rub(ad.net)}</b><small>чистыми за день</small></div></div>
+ <div class="row" style="margin-top:10px;gap:8px"><button class="btn grow" data-act="saleNew">+ Продажа</button><button class="btn gh grow" data-act="topup">+ Пополнил ${rub(S.avito.topup)}</button></div></div>
+ <div class="card"><h2>Дневник за сегодня</h2>
+ <label for="jw">Победа дня</label><input id="jw" data-j="win" value="${esc(J.win||'')}" placeholder="Чем доволен сегодня">
+ <label for="jt">За что благодарен</label><input id="jt" data-j="thanks" value="${esc(J.thanks||'')}" placeholder="Человек, событие, мелочь">
+ <label for="jm">Главное дело на завтра</label><input id="jm" data-j="tomorrow" value="${esc(J.tomorrow||'')}" placeholder="Одно, самое важное">
+ <label for="jn">Мысли (по желанию)</label><textarea id="jn" data-j="note" placeholder="Что было, что чувствовал">${esc(J.note||'')}</textarea>
+ <p class="sub" style="margin-top:8px">Сохраняется само</p></div>`};
+function habRow(h){const k=today(),on=hOn(k,h.id),s=streak(h.id);return `<div class="hb"><div class="tt"><b>${esc(h.name)}</b>${h.mini?`<small>Минимум: ${esc(h.mini)}</small>`:''}${missedTwice(h)?'<small style="color:var(--red)">2 пропуска подряд — сегодня хотя бы минимум</small>':''}</div>${s?`<span class="fire">🔥 ${s}</span>`:''}<button class="chk${on?' on':''}" data-act="hab" data-id="${h.id}" aria-label="${esc(h.name)}"></button></div>`}
+
+V.habits=()=>{const k=today();const all=[...(S.namazOn?NAMAZ.map((n,i)=>({id:'nm'+i,name:'Намаз: '+n,days:ALL,mini:''})):[]),...S.habits];
+ return `<h1>Привычки</h1><div class="row" style="gap:8px;margin-top:10px"><button class="btn gh grow" data-go="words">🇬🇧 1000 слов</button><button class="btn gh grow" data-go="sura">📖 Сура месяца</button></div><p class="sub" style="margin-top:10px">Привычка складывается в среднем за 66 дней. Один пропуск не страшен — не пропускай два раза подряд.</p>
+ <div class="card">${all.map(h=>{let dots='';for(let i=13;i>=0;i--){const d=addD(k,-i);dots+=`<i class="${dueOn(h,d)?(hOn(d,h.id)?'on':''):'off'}"></i>`}
+  const done66=(()=>{let n=0,d=k;for(let i=0;i<66;i++){if(hOn(d,h.id))n++;d=addD(d,-1)}return n})();
+  return `<div class="hb"><div class="tt"><b>${esc(h.name)}</b><small>${h.days===ALL?'каждый день':WD.filter((_,i)=>h.days[i]==='1').join(', ')} · за 66 дней: ${done66}</small><div class="dots" aria-label="последние 14 дней">${dots}</div></div><span class="fire">🔥 ${streak(h.id)}</span>${h.id.startsWith('nm')?'':`<button class="x" data-act="habEdit" data-id="${h.id}" aria-label="Изменить">✎</button>`}</div>`}).join('')}
+ <div class="row" style="margin-top:12px;gap:8px"><button class="btn grow" data-act="habEdit">+ Привычка</button><button class="btn gh grow" data-act="namazTgl">${S.namazOn?'Скрыть намаз':'Показать намаз'}</button></div></div>`};
+
+V.avito=()=>{const m=mkey(today()),M=avitoMonth(m),A=S.avito,dim=new Date().getDate();
+ const perDay=M.n/dim,need=M.avg?Math.ceil((A.goal+M.ad/dim*30)/M.avg/30):10;
+ const views=Math.round(M.ad/A.ppv);const k=today(),dv=A.days[k]||{};
+ const tips=[];
+ if(M.n&&M.cps>400)tips.push(['warn',`Одна продажа обходится в ${rub(M.cps)} рекламы — дороже 400 ₽. Снизьте ставку и оставьте рекламу на 5–7 лучших объявлениях.`]);
+ if(M.n&&M.cps<=400)tips.push(['',`Продажа обходится в ${rub(M.cps)} рекламы — хорошо. Можно осторожно увеличить бюджет.`]);
+ if(M.n&&M.avg<1000)tips.push(['',`Средняя наценка ${rub(M.avg)}. Цель — 1 500 ₽: ставьте цену с запасом на торг.`]);
+ const allDays=Object.keys(A.days).filter(d=>mkey(d)===m);const vs=allDays.reduce((s,d)=>s+(A.days[d].views||0),0),cs=allDays.reduce((s,d)=>s+(A.days[d].contacts||0),0);
+ if(vs>50)tips.push([cs/vs<0.02?'warn':'',`Пишут ${(cs/vs*100).toFixed(1)}% посмотревших${cs/vs<0.02?'. Мало: улучшайте первое фото и заголовки':''}.`]);
+ const list=[...A.sales.map(s=>({...s,k:'s'})),...A.ads.map(a=>({...a,k:'a'}))].sort((a,b)=>b.d.localeCompare(a.d)||b.ts-a.ts).slice(0,40);
+ return `<h1>Авито</h1><p class="sub">${MON[new Date().getMonth()].replace(/я$/,'ь').replace(/а$/,'').replace('мат','март').replace('ма','май')}: цель ${rub(A.goal)} чистыми</p>
+ <div class="card"><div class="row sp"><div><p class="sub">Чистая прибыль за месяц</p><div class="big" style="color:${M.net>=0?'var(--acc)':'var(--red)'}">${rub(M.net)}</div></div><span class="sub">${Math.round(Math.max(0,M.net)/A.goal*100)}%</span></div>
+ <div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,Math.max(0,M.net)/A.goal*100)}%"></i></div>
+ <div class="stats" style="margin-top:12px">
+ <div class="st"><b>${M.n}</b><small>продаж · ${perDay.toFixed(1)} в день</small></div>
+ <div class="st"><b>${rub(M.gross)}</b><small>наценка с продаж</small></div>
+ <div class="st bad"><b>${rub(M.ad)}</b><small>реклама · ≈${views} просмотров</small></div>
+ <div class="st ${M.n&&M.cps<=400?'good':M.n?'bad':''}"><b>${M.n?rub(M.cps):'—'}</b><small>реклама на 1 продажу</small></div>
+ <div class="st"><b>${M.n?rub(M.avg):'—'}</b><small>средняя наценка</small></div>
+ <div class="st"><b>${need}</b><small>продаж в день нужно для цели</small></div></div>
+ ${tips.map(t=>`<div class="tip ${t[0]}">${esc(t[1])}</div>`).join('')}</div>
+ <div class="card"><div class="seg" role="tablist"><button class="${ui.avTab==='sale'?'on':''}" data-act="avTab" data-v="sale">Продажа</button><button class="${ui.avTab==='ad'?'on':''}" data-act="avTab" data-v="ad">Реклама</button><button class="${ui.avTab==='day'?'on':''}" data-act="avTab" data-v="day">Просмотры</button></div>
+ ${ui.avTab==='sale'?`<label for="si">Товар</label><input id="si" placeholder="Например: кожаный бомбер" autocomplete="off">
+  <div class="g2"><div><label for="sb">Закупка, ₽</label><input id="sb" inputmode="numeric" value="${A.lastBuy}"></div><div><label for="ss">Продал за, ₽</label><input id="ss" inputmode="numeric" value="${A.lastSell}"></div></div>
+  <p class="sub" id="sprof" style="margin-top:8px">Наценка: ${rub(A.lastSell-A.lastBuy)}</p>
+  <button class="btn w" style="margin-top:10px" data-act="saleAdd">Записать продажу</button>`:''}
+ ${ui.avTab==='ad'?`<div class="g2"><div><label for="at">Пополнение, ₽</label><input id="at" inputmode="numeric" value="${A.topup}"></div><div><label for="ap">Цена просмотра, ₽</label><input id="ap" inputmode="decimal" value="${A.ppv}"></div></div>
+  <p class="sub" style="margin-top:8px">${rub(A.topup)} ≈ ${Math.round(A.topup/A.ppv)} просмотров при ${A.ppv} ₽ за просмотр</p>
+  <button class="btn w" style="margin-top:10px" data-act="adAdd">Записать пополнение</button>`:''}
+ ${ui.avTab==='day'?`<p class="sub" style="margin-top:10px">Из статистики Авито за сегодня</p><div class="g2"><div><label for="dv">Просмотры</label><input id="dv" inputmode="numeric" value="${dv.views||''}"></div><div><label for="dc">Написали</label><input id="dc" inputmode="numeric" value="${dv.contacts||''}"></div></div>
+  <button class="btn w" style="margin-top:10px" data-act="dayAdd">Сохранить</button>`:''}</div>
+ <div class="card"><h2>Последние записи</h2><div class="list">${list.map(x=>x.k==='s'?`<div class="li"><div class="tt"><b>${esc(x.item||'Продажа')}</b><small>${fdate(x.d)} · ${rub(x.buy)} → ${rub(x.sell)}</small></div><span class="amt p">+${rub(x.sell-x.buy)}</span><button class="x" data-act="del" data-k="sales" data-id="${x.id}" aria-label="Удалить">×</button></div>`:`<div class="li"><div class="tt"><b>Пополнение баланса</b><small>${fdate(x.d)}</small></div><span class="amt m">−${rub(x.amt)}</span><button class="x" data-act="del" data-k="ads" data-id="${x.id}" aria-label="Удалить">×</button></div>`).join('')||'<p class="sub">Пока пусто. Запишите первую продажу.</p>'}</div></div>`};
+
+V.money=()=>{const m=mkey(today()),M=moneyMonth(m),c=carInfo();const inc=M.inc+M.av;
+ const ops=S.ops.slice().sort((a,b)=>b.d.localeCompare(a.d)||b.ts-a.ts).slice(0,50);
+ const cats={out:['Еда','Жильё','Транспорт','Связь и интернет','Одежда','Зал','Семья','Садака','Другое'],in:['Зарплата','Подработка','Подарок','Другое'],save:['На машину']};
+ const t=ui.moTab;
+ return `<h1>Деньги</h1><p class="sub">Этот месяц</p>
+ <div class="card"><div class="stats"><div class="st good"><b>${rub(inc)}</b><small>доходы (Авито: ${rub(M.av)})</small></div><div class="st bad"><b>${rub(M.out)}</b><small>расходы</small></div><div class="st"><b>${rub(M.save)}</b><small>отложено на машину</small></div><div class="st ${inc-M.out-M.save>=0?'good':'bad'}"><b>${rub(inc-M.out-M.save)}</b><small>осталось</small></div></div>
+ ${M.save<c.perMonth?`<div class="tip">Чтобы успеть к ${fdate(S.car.by)} ${S.car.by.slice(0,4)}, отложите в этом месяце ещё ${rub(c.perMonth-M.save)}.</div>`:'<div class="tip">План накоплений на этот месяц выполнен 👍</div>'}</div>
+ ${(()=>{const sum=ENV.reduce((s,e)=>s+num(S.split[e[0]]),0),base=ui.splitAmt!=null?ui.splitAmt:inc;return `<div class="card"><div class="row sp"><h2 style="margin:0">Распределение дохода</h2><span class="sub" style="color:${sum===100?'var(--acc)':'var(--red)'}">${sum}%</span></div>
+ <label for="sa">Сумма для распределения, ₽</label><input id="sa" inputmode="numeric" value="${Math.round(base)||''}" placeholder="Доход за месяц">
+ <div style="margin-top:6px">${ENV.map(e=>`<div class="env"><span>${e[2]}</span><span class="tt">${e[1]}<small class="sub" style="display:block">${rub(base*num(S.split[e[0]])/100)}</small></span><input inputmode="numeric" data-sp="${e[0]}" value="${S.split[e[0]]}" aria-label="${e[1]}, процентов"><span class="sub">%</span></div>`).join('')}</div>
+ ${sum!==100?'<div class="tip warn">Сумма процентов должна быть 100%.</div>':''}
+ <div class="tip">Садака — добровольная, любая сумма. Закят — 2,5% с накоплений выше нисаба, которые пролежали лунный год. Точнее — уточните у имама.</div>
+ <button class="btn gh w" style="margin-top:10px" data-act="askBuh">Спросить бухгалтера</button></div>`})()}
+ <div class="card goal"><p class="sub">Накоплено на машину</p><div class="big">${rub(c.saved)} <span style="font-size:16px;opacity:.7">из ${rub(S.car.goal)}</span></div><div class="bar" style="margin-top:10px"><i style="width:${c.pct}%"></i></div><p class="sub" style="margin-top:8px">${c.pct.toFixed(1)}% · по ${rub(c.perMonth)} в месяц до ${fdate(S.car.by)} ${S.car.by.slice(0,4)}</p></div>
+ <div class="card"><div class="seg"><button class="${t==='out'?'on':''}" data-act="moTab" data-v="out">Расход</button><button class="${t==='in'?'on':''}" data-act="moTab" data-v="in">Доход</button><button class="${t==='save'?'on':''}" data-act="moTab" data-v="save">На машину</button></div>
+ <div class="g2"><div><label for="ma">Сумма, ₽</label><input id="ma" inputmode="numeric" placeholder="0"></div><div><label for="mc">Категория</label><select id="mc">${cats[t].map(x=>`<option>${x}</option>`).join('')}</select></div></div>
+ <label for="mn">Комментарий</label><input id="mn" placeholder="необязательно">
+ <button class="btn w" style="margin-top:12px" data-act="opAdd">Записать</button>
+ <p class="sub" style="margin-top:8px">Прибыль с Авито считается сама из раздела «Авито».</p></div>
+ <div class="card"><h2>История</h2><div class="list">${ops.map(o=>`<div class="li"><div class="tt"><b>${esc(o.cat)}</b><small>${fdate(o.d)}${o.note?' · '+esc(o.note):''}</small></div><span class="amt ${o.type==='in'?'p':o.type==='out'?'m':''}">${o.type==='in'?'+':o.type==='out'?'−':'→ '}${rub(o.amt)}</span><button class="x" data-act="del" data-k="ops" data-id="${o.id}" aria-label="Удалить">×</button></div>`).join('')||'<p class="sub">Пока пусто</p>'}</div></div>`};
+
+V.words=()=>{const f=ui.wf||'today',qq=(ui.wq||'').toLowerCase();let idx=[];
+ if(f==='today')idx=wordsToday();else{for(let i=0;i<W.length;i++){const l=!!S.words[i];if(f==='new'&&l)continue;if(f==='done'&&!l)continue;if(qq&&!(W[i][0].toLowerCase().includes(qq)||W[i][1].toLowerCase().includes(qq)))continue;idx.push(i)}}
+ const pg=ui.wp||0,per=60,shown=f==='today'?idx:idx.slice(0,(pg+1)*per);const L=wLearned();
+ return `<button class="btn gh sm" data-go="habits">← Привычки</button><h1 style="margin-top:10px">1000 главных слов</h1><p class="sub">Самые частые слова живой речи: первые 1000 покрывают примерно три четверти обычного разговора. Ещё ${W.length-1000} — бонусные фразы.</p>
+ <div class="card"><div class="row sp"><div><div class="big">${L}</div><p class="sub">выучено из ${W.length}</p></div><div style="text-align:right"><b>${S.wDaily}</b><p class="sub">слов в день</p></div></div><div class="bar" style="margin-top:10px"><i style="width:${L/W.length*100}%"></i></div>
+ <p class="sub" style="margin-top:8px">При ${S.wDaily} словах в день все 1000 — примерно за ${Math.ceil(Math.max(0,1000-Math.min(L,1000))/S.wDaily)} дней</p>
+ <div class="row" style="margin-top:8px;gap:6px"><button class="btn gh sm" data-act="wDaily" data-v="-5">−5</button><button class="btn gh sm" data-act="wDaily" data-v="5">+5</button><span class="sub">норма в день</span></div></div>
+ <div class="card"><div class="seg"><button class="${f==='today'?'on':''}" data-act="wf" data-v="today">Сегодня</button><button class="${f==='new'?'on':''}" data-act="wf" data-v="new">Не выучены</button><button class="${f==='done'?'on':''}" data-act="wf" data-v="done">Выучены</button><button class="${f==='all'?'on':''}" data-act="wf" data-v="all">Все</button></div>
+ ${f!=='today'?`<input id="wq" style="margin-top:10px" placeholder="Поиск по слову или переводу" value="${esc(ui.wq||'')}">`:'<p class="sub" style="margin-top:10px">Скажите слово вслух, придумайте с ним фразу — и отметьте ✓. Повторите вечером.</p>'}
+ <div style="margin-top:6px">${shown.map(i=>`<div class="wd"><span class="n">${i+1}</span><div class="tt"><b>${esc(W[i][0])}</b><small>${esc(W[i][1])}</small></div><button class="say" data-act="say" data-i="${i}" aria-label="Произнести">🔊</button><button class="chk${S.words[i]?' on':''}" data-act="word" data-i="${i}" aria-label="Выучил ${esc(W[i][0])}"></button></div>`).join('')||'<p class="sub">Ничего не найдено</p>'}</div>
+ ${f!=='today'&&idx.length>shown.length?`<button class="btn gh w" style="margin-top:10px" data-act="wMore">Показать ещё (${idx.length-shown.length})</button>`:''}</div>`};
+V.sura=()=>{const t=suraToday();return `<button class="btn gh sm" data-go="habits">← Привычки</button><h1 style="margin-top:10px">Сура месяца</h1><p class="sub">Приложение делит суру на дни месяца и показывает, сколько аятов учить сегодня.</p>
+ <div class="card goal"><p class="sub">Сейчас учу</p><div class="big">${esc(t.s[1])}</div><p class="sub" style="margin-top:6px">Сура ${t.s[0]} · ${t.s[2]} аятов · по ${t.per} в день</p>
+ <div style="font-size:20px;font-weight:800;margin-top:12px">${t.done?'✅ Пройдена — повторяйте':`Сегодня: ${t.from===t.to?'аят '+t.from:'аяты '+t.from+'–'+t.to}`}</div><div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,(t.done?t.s[2]:t.from-1)/t.s[2]*100)}%"></i></div></div>
+ <div class="card"><h2>Выбрать суру</h2><label for="sn">Сура</label><select id="sn">${SURAS.map(x=>`<option value="${x[0]}"${x[0]===S.sura.n?' selected':''}>${x[0]}. ${x[1]} — ${x[2]} аятов · ${Math.ceil(x[2]/t.dim)}/день</option>`).join('')}</select>
+ <button class="btn w" style="margin-top:12px" data-act="suraSet">Учить эту суру в этом месяце</button>
+ <div class="tip">Совет: учите после Фаджра, повторяйте выученное в намазе в течение дня. Проверяйте чтение у знающего человека или по записи хорошего чтеца.</div></div>`};
+V.ai=()=>{const r=ui.role||'director',H=S.chat[r]||[],mc=macros();
+ return `<h1>ИИ-советники</h1><p class="sub">Видят ваши цифры из приложения и отвечают по ним.</p>
+ <div class="roles" style="margin-top:12px">${Object.keys(RL).map(k=>`<button class="role${k===r?' on':''}" data-act="role" data-v="${k}"><b>${RL[k][0]}</b><small>${RL[k][1]}</small></button>`).join('')}</div>
+ ${r==='food'?`<div class="card"><h2>Мои данные</h2><div class="g2"><div><label for="pa">Возраст</label><input id="pa" inputmode="numeric" value="${esc(S.profile.age)}"></div><div><label for="ph">Рост, см</label><input id="ph" inputmode="numeric" value="${esc(S.profile.height)}"></div></div>
+ <div class="g2"><div><label for="pw">Вес, кг</label><input id="pw" inputmode="decimal" value="${esc(S.profile.weight)}"></div><div><label for="pg">Цель</label><select id="pg"><option value="cut"${S.profile.goal==='cut'?' selected':''}>Похудеть</option><option value="form"${S.profile.goal==='form'?' selected':''}>Рельеф, форма</option><option value="bulk"${S.profile.goal==='bulk'?' selected':''}>Набрать массу</option></select></div></div>
+ <button class="btn gh w" style="margin-top:10px" data-act="profSave">Посчитать норму</button>
+ ${mc?`<div class="stats" style="margin-top:10px"><div class="st"><b>${mc.kcal}</b><small>ккал в день</small></div><div class="st"><b>${mc.pr} г</b><small>белки</small></div><div class="st"><b>${mc.fat} г</b><small>жиры</small></div><div class="st"><b>${mc.carb} г</b><small>углеводы</small></div></div><p class="sub" style="margin-top:8px">Формула Миффлина — Сан Жеора, зал 3 раза в неделю, белок 2 г на кг веса. Это ориентир, не диагноз.</p>`:'<p class="sub" style="margin-top:8px">Заполните данные, чтобы посчитать калории и БЖУ.</p>'}</div>`:''}
+ <div class="card"><div class="row sp"><h2 style="margin:0">${RL[r][0]}</h2>${H.length?'<button class="btn gh sm" data-act="chatClear">Очистить</button>':''}</div>
+ <div class="msgs" id="msgs">${H.length?H.map(m=>`<div class="msg ${m.r}">${esc(m.t)}</div>`).join(''):`<p class="sub">Спросите что угодно. Например: «${RL[r][2]}»</p>`}${ui.busy?'<div class="typing">Думает…</div>':''}</div>
+ <div class="qs">${QS[r].map(q=>`<button data-act="quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+ <div class="row" style="margin-top:10px"><textarea id="cq" rows="2" style="min-height:48px" placeholder="Ваш вопрос"></textarea><button class="btn" data-act="send" aria-label="Отправить" ${ui.busy?'disabled':''}>➤</button></div>
+ <p class="sub" style="margin-top:8px">ИИ может ошибаться. Деньги, здоровье и религиозные вопросы проверяйте.</p></div>`};
+V.goal=()=>{const total=AREAS.length*8,done=Object.keys(S.mand).filter(k=>S.mand[k]).length;
+ const jk=Object.keys(S.journal).filter(k=>Object.values(S.journal[k]).some(Boolean)).sort().reverse().slice(0,14);
+ return `<h1>Цель</h1><p class="sub">Мандала-чарт: 8 направлений, 64 действия</p>
+ <div class="card goal" style="text-align:center"><p class="sub">Главная цель</p><div style="font-size:21px;font-weight:800;margin:6px 0">Машина за 2 млн ₽ к 31.12.2028<br>+ 5 намазов каждый день</div><div class="bar" style="margin-top:10px"><i style="width:${done/total*100}%"></i></div><p class="sub" style="margin-top:8px">Выполнено действий: ${done} из ${total}</p></div>
+ <div class="card">${AREAS.map((a,i)=>{const n=a[3].filter((_,j)=>S.mand[i+'-'+j]).length,op=ui.open[i];
+  return `<div class="area"><button data-act="area" data-i="${i}" aria-expanded="${!!op}"><span class="dot" style="background:${a[2]}"></span><span class="grow"><b>${a[0]}</b>${a[1]?` <span class="sub">${a[1]}</span>`:''}</span><span class="bar"><i style="width:${n/8*100}%;background:${a[2]}"></i></span><span class="sub" style="width:34px;text-align:right">${n}/8</span></button>
+  ${op?`<div style="padding:0 0 10px">${a[3].map((t,j)=>`<div class="hb"><span class="tt">${esc(t)}</span><button class="chk${S.mand[i+'-'+j]?' on':''}" data-act="mand" data-id="${i}-${j}" aria-label="${esc(t)}"></button></div>`).join('')}</div>`:''}</div>`}).join('')}</div>
+ <div class="card"><h2>Дневник</h2><div class="list">${jk.map(k=>{const J=S.journal[k];return `<div class="li"><div class="tt"><b>${fdate(k)}</b>${J.win?`<small>🏆 ${esc(J.win)}</small>`:''}${J.thanks?`<small>🤲 ${esc(J.thanks)}</small>`:''}${J.tomorrow?`<small>➡️ ${esc(J.tomorrow)}</small>`:''}${J.note?`<small>${esc(J.note)}</small>`:''}</div></div>`}).join('')||'<p class="sub">Записи появятся здесь. Заполняйте дневник на экране «Сегодня».</p>'}</div></div>
+ <div class="card"><h2>Настройки</h2>
+ <div class="g2"><div><label for="cg">Цена машины, ₽</label><input id="cg" inputmode="numeric" value="${S.car.goal}"></div><div><label for="cb">Купить до</label><input id="cb" type="date" value="${S.car.by}"></div></div>
+ <div class="g2"><div><label for="ag">Цель Авито в месяц, ₽</label><input id="ag" inputmode="numeric" value="${S.avito.goal}"></div><div><label for="atp">Пополнение в день, ₽</label><input id="atp" inputmode="numeric" value="${S.avito.topup}"></div></div>
+ <button class="btn gh w" style="margin-top:12px" data-act="setSave">Сохранить настройки</button>
+ <div class="row" style="margin-top:10px;gap:8px"><button class="btn gh grow" data-act="export">Скачать копию</button><button class="btn gh grow" data-act="import">Загрузить копию</button></div>
+ <p class="sub" style="margin-top:10px">Все данные хранятся только на этом телефоне. Раз в неделю скачивайте копию, чтобы ничего не потерять.</p></div>`};
+
+/* ---------- окна ---------- */
+function openSheet(html){$('#sheet').innerHTML=html;$('#dlg').hidden=false;document.body.style.overflow='hidden'}
+function closeSheet(){$('#dlg').hidden=true;document.body.style.overflow=''}
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').hidden)closeSheet()});
+const daysPick=(m,attr)=>`<div class="days" ${attr}>${WD.map((d,i)=>`<button type="button" class="${m[i]==='1'?'on':''}" data-day="${i}">${d}</button>`).join('')}</div>`;
+const readDays=root=>WD.map((_,i)=>root.querySelector(`[data-day="${i}"]`).classList.contains('on')?'1':'0').join('');
+function planSheet(){openSheet(`<div class="row sp"><h2 style="margin:0">План дня</h2><button class="x" data-act="close" aria-label="Закрыть">×</button></div>
+ <p class="sub">Время, дело и дни недели. 🔔 — напоминать в календаре телефона.</p>
+ <div id="pl">${S.plan.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(p=>`<div class="card" style="padding:12px" data-pid="${p.id}"><div class="row"><input type="time" value="${p.t}" style="width:110px" data-f="t" aria-label="Время"><input value="${esc(p.title)}" data-f="title" aria-label="Дело"><button class="x" data-act="planDel" data-id="${p.id}" aria-label="Удалить">×</button></div>
+ <div class="row" style="margin-top:8px">${daysPick(p.days,'')}<button type="button" class="pill${p.rem?' on':''}" data-f="rem" style="width:52px" aria-pressed="${p.rem}" aria-label="Напоминание">🔔</button></div></div>`).join('')}</div>
+ <button class="btn gh w" style="margin-top:12px" data-act="planAdd">+ Добавить дело</button>
+ <button class="btn w" style="margin-top:10px" data-act="planSave">Сохранить план</button>`)}
+function habSheet(id){const h=S.habits.find(x=>x.id===id)||{name:'',mini:'',days:ALL};openSheet(`<div class="row sp"><h2 style="margin:0">${id?'Привычка':'Новая привычка'}</h2><button class="x" data-act="close" aria-label="Закрыть">×</button></div>
+ <label for="hn">Название</label><input id="hn" value="${esc(h.name)}" placeholder="Например: 10 новых слов">
+ <label for="hm">Минимум (в плохой день)</label><input id="hm" value="${esc(h.mini)}" placeholder="Например: 3 слова">
+ <label>Дни</label>${daysPick(h.days,'id="hd"')}
+ <button class="btn w" style="margin-top:16px" data-act="habSave" data-id="${id||''}">Сохранить</button>
+ ${id?`<button class="btn red w" style="margin-top:10px" data-act="habDel" data-id="${id}">Удалить привычку</button>`:''}`)}
+function remindSheet(){const R=S.plan.filter(p=>p.rem);openSheet(`<div class="row sp"><h2 style="margin:0">Напоминания</h2><button class="x" data-act="close" aria-label="Закрыть">×</button></div>
+ <p class="sub">Приложение добавит ${R.length} повторяющихся напоминаний в календарь телефона. Телефон будет присылать уведомление в нужное время, даже когда приложение закрыто.</p>
+ <div class="list" style="margin-top:8px">${R.sort((a,b)=>a.t.localeCompare(b.t)).map(p=>`<div class="li"><b style="width:48px">${p.t}</b><span class="tt">${esc(p.title)}<small>${p.days===ALL?'каждый день':WD.filter((_,i)=>p.days[i]==='1').join(', ')}</small></span></div>`).join('')}</div>
+ <button class="btn w" style="margin-top:14px" data-act="icsGo">Добавить в календарь</button>
+ <div class="tip">На iPhone откроется окно календаря — нажмите «Добавить все». Если меняете план, сначала удалите старые напоминания в календаре (календарь «Мой план»), потом добавьте заново.</div>`)}
+
+/* ---------- действия ---------- */
+const A={};
+A.close=closeSheet;
+A.word=b=>{const i=b.dataset.i;if(S.words[i])delete S.words[i];else S.words[i]=today();vib();save();render()};
+A.say=b=>{try{const u=new SpeechSynthesisUtterance(W[b.dataset.i][0]);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Озвучка недоступна')}};
+A.wf=b=>{ui.wf=b.dataset.v;ui.wp=0;render()};A.wMore=()=>{ui.wp=(ui.wp||0)+1;render()};
+A.wDaily=b=>{S.wDaily=Math.max(5,Math.min(50,S.wDaily+(+b.dataset.v)));save();render()};
+A.suraSet=()=>{S.sura.n=+$('#sn').value;save();render();toast('Сура выбрана')};
+A.role=b=>{ui.role=b.dataset.v;render()};
+A.profSave=()=>{S.profile={age:$('#pa').value.trim(),height:$('#ph').value.trim(),weight:$('#pw').value.trim(),goal:$('#pg').value};save();render();toast(macros()?'Норма посчитана':'Заполните возраст, рост и вес')};
+A.chatClear=()=>{S.chat[ui.role||'director']=[];save();render()};
+A.quick=b=>{ask(b.dataset.q)};A.send=()=>{const q=$('#cq').value.trim();if(q)ask(q)};
+A.askBuh=()=>{ui.role='buh';go('ai');ask('Распредели мой доход за этот месяц по конвертам и скажи, успеваю ли я копить на машину')};
+async function ask(q){if(ui.busy)return;const r=ui.role||'director';S.chat[r]=S.chat[r]||[];const h=S.chat[r].slice(-8);S.chat[r].push({r:'u',t:q});ui.busy=true;save();render();scrollChat();
+ try{const res=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({role:r,q,ctx:aiCtx(),h})});const d=await res.json().catch(()=>({}));
+  S.chat[r].push({r:'a',t:d.a||d.error||'Не получилось ответить'})}catch(e){S.chat[r].push({r:'a',t:'Нет интернета. ИИ работает только онлайн, остальное приложение — без интернета.'})}
+ S.chat[r]=S.chat[r].slice(-40);ui.busy=false;save();if(route==='ai')render();scrollChat()}
+function scrollChat(){const m=$('#msgs');if(m)m.lastElementChild&&m.lastElementChild.scrollIntoView({block:'end',behavior:'smooth'})}
+A.pdone=b=>{const k=today();S.pdone[k]=S.pdone[k]||{};S.pdone[k][b.dataset.id]=!S.pdone[k][b.dataset.id];vib();save();render()};
+A.hab=b=>{const k=today(),id=b.dataset.id;S.hlog[k]=S.hlog[k]||{};S.hlog[k][id]=!S.hlog[k][id];if(!S.hlog[k][id])delete S.hlog[k][id];vib();save();render();
+ if(S.hlog[k]&&S.hlog[k][id]){const s=streak(id);if([7,21,30,66,100].includes(s))toast(`🔥 ${s} дней подряд! Так держать`)}};
+A.planEdit=planSheet;A.remind=remindSheet;
+A.planAdd=()=>{collectPlan();S.plan.push({id:rid(),t:'12:00',title:'Новое дело',days:ALL,rem:true});planSheet()};
+A.planDel=b=>{collectPlan();S.plan=S.plan.filter(p=>p.id!==b.dataset.id);planSheet()};
+function collectPlan(){$$('#pl [data-pid]').forEach(c=>{const p=S.plan.find(x=>x.id===c.dataset.pid);if(!p)return;p.t=c.querySelector('[data-f=t]').value||p.t;p.title=c.querySelector('[data-f=title]').value.trim()||p.title;p.days=readDays(c);p.rem=c.querySelector('[data-f=rem]').classList.contains('on')})}
+A.planSave=()=>{collectPlan();save();closeSheet();render();toast('План сохранён. Обновите напоминания в календаре')};
+A.icsGo=()=>{const items=S.plan.filter(p=>p.rem).map(p=>[p.title,p.t,p.days]);const s=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(items)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ const url=location.origin+'/ics?p='+s;const a=document.createElement('a');a.href=url;if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+A.habEdit=b=>habSheet(b.dataset.id);
+A.habSave=b=>{const name=$('#hn').value.trim();if(!name){toast('Напишите название');return}const days=readDays($('#hd'));if(days==='0000000'){toast('Выберите хотя бы один день');return}
+ const id=b.dataset.id;if(id){const h=S.habits.find(x=>x.id===id);Object.assign(h,{name,mini:$('#hm').value.trim(),days})}else S.habits.push({id:rid(),name,mini:$('#hm').value.trim(),days});save();closeSheet();render()};
+A.habDel=b=>{if(!confirm('Удалить привычку? История отметок тоже удалится.'))return;S.habits=S.habits.filter(h=>h.id!==b.dataset.id);save();closeSheet();render()};
+A.namazTgl=()=>{S.namazOn=!S.namazOn;save();render()};
+A.saleNew=()=>{ui.avTab='sale';go('avito');setTimeout(()=>{const i=$('#si');i&&i.focus()},50)};
+A.topup=()=>{S.avito.ads.push({id:rid(),d:today(),amt:S.avito.topup,ts:Date.now()});save();render();toast(`Записал пополнение ${rub(S.avito.topup)}`)};
+A.avTab=b=>{ui.avTab=b.dataset.v;render()};
+A.saleAdd=()=>{const buy=num($('#sb').value),sell=num($('#ss').value);if(!sell){toast('Укажите цену продажи');return}
+ S.avito.sales.push({id:rid(),d:today(),item:$('#si').value.trim(),buy,sell,ts:Date.now()});S.avito.lastBuy=buy;S.avito.lastSell=sell;save();render();
+ const n=avitoDay(today()).n;toast(n>=10?'🎉 10 продаж за день — цель дня!':`Продажа записана · сегодня ${n} из 10`)};
+A.adAdd=()=>{const amt=num($('#at').value),ppv=num($('#ap').value);if(!amt){toast('Укажите сумму');return}if(ppv>0)S.avito.ppv=ppv;S.avito.ads.push({id:rid(),d:today(),amt,ts:Date.now()});save();render();toast('Пополнение записано')};
+A.dayAdd=()=>{S.avito.days[today()]={views:num($('#dv').value),contacts:num($('#dc').value)};save();render();toast('Сохранено')};
+A.del=b=>{if(!confirm('Удалить запись?'))return;const k=b.dataset.k;if(k==='ops')S.ops=S.ops.filter(x=>x.id!==b.dataset.id);else S.avito[k]=S.avito[k].filter(x=>x.id!==b.dataset.id);save();render()};
+A.moTab=b=>{ui.moTab=b.dataset.v;render()};
+A.opAdd=()=>{const amt=num($('#ma').value);if(!amt){toast('Укажите сумму');return}S.ops.push({id:rid(),d:today(),type:ui.moTab,amt,cat:$('#mc').value,note:$('#mn').value.trim(),ts:Date.now()});save();render();toast(ui.moTab==='save'?'На машину отложено 🚗':'Записано')};
+A.area=b=>{const i=b.dataset.i;ui.open[i]=!ui.open[i];render()};
+A.mand=b=>{const id=b.dataset.id;S.mand[id]=!S.mand[id];if(!S.mand[id])delete S.mand[id];vib();save();render()};
+A.setSave=()=>{S.car.goal=num($('#cg').value)||S.car.goal;S.car.by=$('#cb').value||S.car.by;S.avito.goal=num($('#ag').value)||S.avito.goal;S.avito.topup=num($('#atp').value)||S.avito.topup;save();render();toast('Сохранено')};
+A.export=()=>{const blob=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moy-put-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+A.import=()=>{const i=document.createElement('input');i.type='file';i.accept='application/json,.json';i.onchange=()=>{const f=i.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||d.v!==1||!d.habits)throw 0;if(!confirm('Заменить все данные на копию из файла?'))return;S=d;save();render();toast('Копия загружена')}).catch(()=>toast('Это не файл копии'))};i.click()};
+
+document.addEventListener('click',e=>{const d=e.target.closest('[data-day]');if(d){d.classList.toggle('on');return}
+ const r=e.target.closest('[data-f="rem"]');if(r){r.classList.toggle('on');r.setAttribute('aria-pressed',r.classList.contains('on'));return}
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act])A[b.dataset.act](b)});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.sp||t.id==='sa')render()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='cq'){e.preventDefault();A.send()}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.j){const k=today();S.journal[k]=S.journal[k]||{};S.journal[k][t.dataset.j]=t.value;save()}
+ if(t.dataset.sp){S.split[t.dataset.sp]=num(t.value);save()}
+ if(t.id==='sa'){ui.splitAmt=num(t.value)}
+ if(t.id==='wq'){ui.wq=t.value;clearTimeout(ui.wqt);ui.wqt=setTimeout(()=>{render();const i=$('#wq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},350)}
+ if(t.id==='sb'||t.id==='ss'){const p=$('#sprof');if(p)p.textContent='Наценка: '+rub(num($('#ss').value)-num($('#sb').value))}});
+
+const r0=location.hash.slice(1);if(V[r0])route=r0;
+render();
+let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}else if(route==='today'&&$('#dlg').hidden&&!document.activeElement.matches('input,textarea'))render()},60000);
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+})();
+</script></body></html>
