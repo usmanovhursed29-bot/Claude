@@ -192,6 +192,31 @@ function aiCtx(){const k=today(),m=mkey(k),M=avitoMonth(m),MM=moneyMonth(m),c=ca
  mc?`Тело: возраст ${S.profile.age}, рост ${S.profile.height}, вес ${S.profile.weight} кг, цель ${({cut:'похудеть',bulk:'набрать массу',form:'рельеф/форма'})[S.profile.goal]}. Норма: ${mc.kcal} ккал, белки ${mc.pr} г, жиры ${mc.fat} г, углеводы ${mc.carb} г.`:'Тело: рост/вес/возраст не заполнены.',
  `Мандала: ${mand}.`,J.win||J.tomorrow?`Дневник сегодня: победа «${J.win||''}», завтра главное «${J.tomorrow||''}».`:''].filter(Boolean).join('\n')}
 
+function weekStats(end){const ks=[];for(let i=6;i>=0;i--)ks.push(addD(end,-i));const inW=d=>d>=ks[0]&&d<=end;
+ const hab=S.habits.map(h=>{const due=ks.filter(k=>dueOn(h,k)&&k>=S.since),dn=due.filter(k=>hOn(k,h.id)).length;return{name:h.name,due:due.length,dn}}).filter(x=>x.due);
+ const nmDue=S.namazOn?ks.filter(k=>k>=S.since).length*5:0,nmDn=S.namazOn?ks.reduce((t,k)=>t+NAMAZ.filter((_,i)=>hOn(k,'nm'+i)).length,0):0;
+ let pT=0,pD=0;ks.forEach(k=>{if(k<S.since)return;S.plan.filter(p=>p.days[wd(k)]==='1').forEach(p=>{pT++;if((S.pdone[k]||{})[p.id])pD++})});
+ const av=ks.reduce((a,k)=>{const d=avitoDay(k);a.n+=d.n;a.gross+=d.gross;a.ad+=d.ad;a.net+=d.net;return a},{n:0,gross:0,ad:0,net:0});
+ const pk=[];for(let i=13;i>=7;i--)pk.push(addD(end,-i));const prev=pk.reduce((t,k)=>t+avitoDay(k).net,0);
+ const ops=S.ops.filter(x=>inW(x.d)),sum=t=>ops.filter(x=>x.type===t).reduce((a,x)=>a+x.amt,0);
+ const words=Object.values(S.words).filter(d=>typeof d==='string'&&inW(d)).length;
+ const wins=ks.map(k=>(S.journal[k]||{}).win).filter(Boolean);
+ const hd=hab.reduce((a,x)=>a+x.dn,0)+nmDn,ht=hab.reduce((a,x)=>a+x.due,0)+nmDue;
+ return{from:ks[0],to:end,hab,nmDue,nmDn,pT,pD,av,prev,save:sum('save'),out:sum('out'),words,wins,pct:ht?Math.round(hd/ht*100):0}}
+function weekText(w){return [`Неделя ${w.from} — ${w.to}. Выполнение привычек и намаза: ${w.pct}%.`,
+ `Привычки: ${w.hab.map(h=>`${h.name} ${h.dn}/${h.due}`).join('; ')||'нет данных'}.`,S.namazOn?`Намаз: ${w.nmDn} из ${w.nmDue}.`:'',
+ `План дня: сделано ${w.pD} из ${w.pT}.`,`Авито: продаж ${w.av.n}, наценка ${rub(w.av.gross)}, реклама ${rub(w.av.ad)}, чистыми ${rub(w.av.net)} (прошлая неделя ${rub(w.prev)}).`,
+ `Отложено на машину ${rub(w.save)}, расходы ${rub(w.out)}. Новых английских слов: ${w.words}.`,w.wins.length?`Победы из дневника: ${w.wins.join('; ')}.`:''].filter(Boolean).join('\n')}
+function weekSheet(){const w=weekStats(today()),d=w.av.net-w.prev;
+ openSheet(`<div class="row sp"><h2 style="margin:0">Отчёт за неделю</h2><button class="x" data-act="close" aria-label="Закрыть">×</button></div>
+ <p class="sub">${fdate(w.from)} — ${fdate(w.to)}</p>
+ <div class="stats" style="margin-top:10px"><div class="st"><b>${w.pct}%</b><small>привычки${S.namazOn?' и намаз':''}</small></div><div class="st"><b>${w.pD}/${w.pT}</b><small>план дня</small></div>
+ <div class="st"><b>${w.av.n}</b><small>продаж Авито</small></div><div class="st ${w.av.net>=0?'':'bad'}"><b>${rub(w.av.net)}</b><small>чистыми · ${d>=0?'+':''}${rub(d)} к прошлой</small></div>
+ <div class="st"><b>${rub(w.save)}</b><small>на машину</small></div><div class="st"><b>${w.words}</b><small>новых слов</small></div></div>
+ <div class="list" style="margin-top:10px">${w.hab.map(h=>`<div class="li"><div class="tt"><b>${esc(h.name)}</b></div><span class="sub">${h.dn}/${h.due}</span></div>`).join('')}${S.namazOn?`<div class="li"><div class="tt"><b>Намаз</b></div><span class="sub">${w.nmDn}/${w.nmDue}</span></div>`:''}</div>
+ <button class="btn w" style="margin-top:12px" data-act="weekAsk">Разбор от ИИ-директора</button>
+ <p class="sub" style="margin-top:8px">Директор назовёт главный успех, главный провал и 3 задачи на следующую неделю.</p>`)}
+
 /* ---------- экраны ---------- */
 let route='today',ui={avTab:'sale',moTab:'out',open:{}};
 const V={};
@@ -206,7 +231,10 @@ V.today=()=>{const k=today(),w=wd(k),c=carInfo(),hr=new Date().getHours();
  const pd=S.pdone[k]||{};const doneN=items.filter(p=>pd[p.id]).length;
  const hs=S.habits.filter(h=>dueOn(h,k));const hd=hs.filter(h=>hOn(k,h.id)).length+(S.namazOn?NAMAZ.filter((_,i)=>hOn(k,'nm'+i)).length:0);const hT=hs.length+(S.namazOn?5:0);
  const ad=avitoDay(k),J=S.journal[k]||{};
+ const bk=S.lastExp?Math.floor((new Date(k)-new Date(S.lastExp))/864e5):Math.floor((new Date(k)-new Date(S.since))/864e5);
  return `<p class="sub">${WDF[w]}, ${fdate(k)}</p><h1>${hello}</h1>
+ ${w===6?`<div class="card"><div class="row sp"><div><h2 style="margin:0">📊 Воскресенье — итоги недели</h2><p class="sub">Цифры и разбор от ИИ-директора</p></div><button class="btn sm" data-act="week">Открыть</button></div></div>`:''}
+ ${bk>=7?`<div class="card"><div class="row sp"><div><h2 style="margin:0">💾 Сохраните копию</h2><p class="sub">${S.lastExp?'Последняя копия '+bk+' дн. назад':'Копии ещё не было'}. Если телефон сломается, данные пропадут.</p></div><button class="btn sm" data-act="export">Скачать</button></div></div>`:''}
  <div class="card goal"><div class="row sp"><div><p class="sub">Цель: машина за ${rub(S.car.goal)}</p><div class="big">${rub(c.saved)}</div></div><div style="text-align:right"><b style="font-size:22px">${c.days}</b><p class="sub">дней до ${fdate(S.car.by)} ${S.car.by.slice(0,4)}</p></div></div>
  <div class="bar" style="margin-top:12px"><i style="width:${c.pct.toFixed(1)}%"></i></div><p class="sub" style="margin-top:8px">Откладывать ${rub(c.perMonth)} в месяц · осталось ${rub(c.left)}</p></div>
  <div class="card"><div class="row sp"><h2 style="margin:0">План на сегодня</h2><span class="sub">${doneN} из ${items.length}</span></div>
@@ -314,7 +342,7 @@ V.ai=()=>{const r=ui.role||'director',H=S.chat[r]||[],mc=macros();
  <div class="g2"><div><label for="pw">Вес, кг</label><input id="pw" inputmode="decimal" value="${esc(S.profile.weight)}"></div><div><label for="pg">Цель</label><select id="pg"><option value="cut"${S.profile.goal==='cut'?' selected':''}>Похудеть</option><option value="form"${S.profile.goal==='form'?' selected':''}>Рельеф, форма</option><option value="bulk"${S.profile.goal==='bulk'?' selected':''}>Набрать массу</option></select></div></div>
  <button class="btn gh w" style="margin-top:10px" data-act="profSave">Посчитать норму</button>
  ${mc?`<div class="stats" style="margin-top:10px"><div class="st"><b>${mc.kcal}</b><small>ккал в день</small></div><div class="st"><b>${mc.pr} г</b><small>белки</small></div><div class="st"><b>${mc.fat} г</b><small>жиры</small></div><div class="st"><b>${mc.carb} г</b><small>углеводы</small></div></div><p class="sub" style="margin-top:8px">Формула Миффлина — Сан Жеора, зал 3 раза в неделю, белок 2 г на кг веса. Это ориентир, не диагноз.</p>`:'<p class="sub" style="margin-top:8px">Заполните данные, чтобы посчитать калории и БЖУ.</p>'}</div>`:''}
- <div class="card"><div class="row sp"><h2 style="margin:0">${RL[r][0]}</h2>${H.length?'<button class="btn gh sm" data-act="chatClear">Очистить</button>':''}</div>
+ ${r==='director'?`<button class="btn gh w" style="margin-bottom:12px" data-act="week">📊 Отчёт за неделю</button>`:''}<div class="card"><div class="row sp"><h2 style="margin:0">${RL[r][0]}</h2>${H.length?'<button class="btn gh sm" data-act="chatClear">Очистить</button>':''}</div>
  <div class="msgs" id="msgs">${H.length?H.map(m=>`<div class="msg ${m.r}">${esc(m.t)}</div>`).join(''):`<p class="sub">Спросите что угодно. Например: «${RL[r][2]}»</p>`}${ui.busy?'<div class="typing">Думает…</div>':''}</div>
  <div class="qs">${QS[r].map(q=>`<button data-act="quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
  <div class="row" style="margin-top:10px"><textarea id="cq" rows="2" style="min-height:48px" placeholder="Ваш вопрос"></textarea><button class="btn" data-act="send" aria-label="Отправить" ${ui.busy?'disabled':''}>➤</button></div>
@@ -374,9 +402,10 @@ A.role=b=>{ui.role=b.dataset.v;render()};
 A.profSave=()=>{S.profile={age:$('#pa').value.trim(),height:$('#ph').value.trim(),weight:$('#pw').value.trim(),goal:$('#pg').value};save();render();toast(macros()?'Норма посчитана':'Заполните возраст, рост и вес')};
 A.chatClear=()=>{S.chat[ui.role||'director']=[];save();render()};
 A.quick=b=>{ask(b.dataset.q)};A.send=()=>{const q=$('#cq').value.trim();if(q)ask(q)};
+A.week=weekSheet;A.weekAsk=()=>{const w=weekStats(today());closeSheet();ui.role='director';go('ai');ask('ОТЧЁТ ЗА НЕДЕЛЮ. Разбери мою неделю по этим цифрам: 1 главный успех, 1 главный провал и почему, 3 конкретные задачи на следующую неделю. До 110 слов, пунктами. Без раздела «кому задать вопросы», без звёздочек. Задачи только из данных: привычки, Авито, деньги, слова, намаз.\n\n'+weekText(w))};
 A.askBuh=()=>{ui.role='buh';go('ai');ask('Распредели мой доход за этот месяц по конвертам и скажи, успеваю ли я копить на машину')};
 async function ask(q){if(ui.busy)return;const r=ui.role||'director';S.chat[r]=S.chat[r]||[];const h=S.chat[r].slice(-8);S.chat[r].push({r:'u',t:q});ui.busy=true;save();render();scrollChat();
- try{const res=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({role:r,q:q+(/подробн/i.test(q)?'':'\n\n(Ответь ОЧЕНЬ КРАТКО: до 60 слов, максимум 3 пункта с «•». Сразу суть и одно действие. Без вступления, без итогов, без советов спросить других.)'),ctx:aiCtx(),h})});const d=await res.json().catch(()=>({}));
+ try{const res=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({role:r,q:q+(/подробн|^ОТЧЁТ/i.test(q)?'':'\n\n(Ответь ОЧЕНЬ КРАТКО: до 60 слов, максимум 3 пункта с «•». Сразу суть и одно действие. Без вступления, без итогов, без советов спросить других.)'),ctx:aiCtx(),h})});const d=await res.json().catch(()=>({}));
   S.chat[r].push({r:'a',t:d.a||d.error||'Не получилось ответить'})}catch(e){S.chat[r].push({r:'a',t:'Нет интернета. ИИ работает только онлайн, остальное приложение — без интернета.'})}
  S.chat[r]=S.chat[r].slice(-40);ui.busy=false;save();if(route==='ai')render();scrollChat()}
 function scrollChat(){const m=$('#msgs');if(m)m.lastElementChild&&m.lastElementChild.scrollIntoView({block:'end',behavior:'smooth'})}
@@ -411,7 +440,7 @@ A.opAdd=()=>{const amt=num($('#ma').value);if(!amt){toast('Укажите сум
 A.area=b=>{const i=b.dataset.i;ui.open[i]=!ui.open[i];render()};
 A.mand=b=>{const id=b.dataset.id;S.mand[id]=!S.mand[id];if(!S.mand[id])delete S.mand[id];vib();save();render()};
 A.setSave=()=>{S.car.goal=num($('#cg').value)||S.car.goal;S.car.by=$('#cb').value||S.car.by;S.avito.goal=num($('#ag').value)||S.avito.goal;S.avito.topup=num($('#atp').value)||S.avito.topup;save();render();toast('Сохранено')};
-A.export=()=>{const blob=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moy-put-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+A.export=()=>{S.lastExp=today();save();setTimeout(render,300);const blob=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moy-put-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 A.import=()=>{const i=document.createElement('input');i.type='file';i.accept='application/json,.json';i.onchange=()=>{const f=i.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||d.v!==1||!d.habits)throw 0;if(!confirm('Заменить все данные на копию из файла?'))return;S=d;save();render();toast('Копия загружена')}).catch(()=>toast('Это не файл копии'))};i.click()};
 
 document.addEventListener('click',e=>{const d=e.target.closest('[data-day]');if(d){d.classList.toggle('on');return}
