@@ -376,7 +376,7 @@ A.chatClear=()=>{S.chat[ui.role||'director']=[];save();render()};
 A.quick=b=>{ask(b.dataset.q)};A.send=()=>{const q=$('#cq').value.trim();if(q)ask(q)};
 A.askBuh=()=>{ui.role='buh';go('ai');ask('Распредели мой доход за этот месяц по конвертам и скажи, успеваю ли я копить на машину')};
 async function ask(q){if(ui.busy)return;const r=ui.role||'director';S.chat[r]=S.chat[r]||[];const h=S.chat[r].slice(-8);S.chat[r].push({r:'u',t:q});ui.busy=true;save();render();scrollChat();
- try{const res=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({role:r,q,ctx:aiCtx(),h})});const d=await res.json().catch(()=>({}));
+ try{const res=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({role:r,q:q+(/подробн/i.test(q)?'':'\n\n(Ответь ОЧЕНЬ КРАТКО: до 60 слов, максимум 3 пункта с «•». Сразу суть и одно действие. Без вступления, без итогов, без советов спросить других.)'),ctx:aiCtx(),h})});const d=await res.json().catch(()=>({}));
   S.chat[r].push({r:'a',t:d.a||d.error||'Не получилось ответить'})}catch(e){S.chat[r].push({r:'a',t:'Нет интернета. ИИ работает только онлайн, остальное приложение — без интернета.'})}
  S.chat[r]=S.chat[r].slice(-40);ui.busy=false;save();if(route==='ai')render();scrollChat()}
 function scrollChat(){const m=$('#msgs');if(m)m.lastElementChild&&m.lastElementChild.scrollIntoView({block:'end',behavior:'smooth'})}
